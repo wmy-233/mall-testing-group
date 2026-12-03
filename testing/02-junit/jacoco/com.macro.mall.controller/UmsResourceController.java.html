@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="zh"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UmsResourceController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">mall-admin</a> &gt; <a href="index.source.html" class="el_package">com.macro.mall.controller</a> &gt; <span class="el_source">UmsResourceController.java</span></div><h1>UmsResourceController.java</h1><pre class="source lang-java linenums">package com.macro.mall.controller;
+
+
+import org.springframework.web.bind.annotation.RequestMethod;
+import com.macro.mall.common.api.CommonPage;
+import com.macro.mall.common.api.CommonResult;
+import com.macro.mall.model.UmsResource;
+import com.macro.mall.security.component.DynamicSecurityMetadataSource;
+import com.macro.mall.service.UmsResourceService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
+import java.util.List;
+
+/**
+ * 后台资源管理Controller
+ * Created by macro on 2020/2/4.
+ */
+@Controller
+@Tag(name = &quot;UmsResourceController&quot;, description = &quot;后台资源管理&quot;)
+@RequestMapping(&quot;/resource&quot;)
+<span class="nc" id="L28">public class UmsResourceController {</span>
+
+    @Autowired
+    private UmsResourceService resourceService;
+    @Autowired
+    private DynamicSecurityMetadataSource dynamicSecurityMetadataSource;
+
+    @Operation(summary = &quot;添加后台资源&quot;)
+    @RequestMapping(value = &quot;/create&quot;, method = RequestMethod.POST)
+    @ResponseBody
+    public CommonResult create(@RequestBody UmsResource umsResource) {
+<span class="nc" id="L39">        int count = resourceService.create(umsResource);</span>
+<span class="nc" id="L40">        dynamicSecurityMetadataSource.clearDataSource();</span>
+<span class="nc bnc" id="L41" title="All 2 branches missed.">        if (count &gt; 0) {</span>
+<span class="nc" id="L42">            return CommonResult.success(count);</span>
+        } else {
+<span class="nc" id="L44">            return CommonResult.failed();</span>
+        }
+    }
+
+    @Operation(summary = &quot;修改后台资源&quot;)
+    @RequestMapping(value = &quot;/update/{id}&quot;, method = RequestMethod.POST)
+    @ResponseBody
+    public CommonResult update(@PathVariable Long id,
+                               @RequestBody UmsResource umsResource) {
+<span class="nc" id="L53">        int count = resourceService.update(id, umsResource);</span>
+<span class="nc" id="L54">        dynamicSecurityMetadataSource.clearDataSource();</span>
+<span class="nc bnc" id="L55" title="All 2 branches missed.">        if (count &gt; 0) {</span>
+<span class="nc" id="L56">            return CommonResult.success(count);</span>
+        } else {
+<span class="nc" id="L58">            return CommonResult.failed();</span>
+        }
+    }
+
+    @Operation(summary = &quot;根据ID获取资源详情&quot;)
+    @RequestMapping(value = &quot;/{id}&quot;, method = RequestMethod.GET)
+    @ResponseBody
+    public CommonResult&lt;UmsResource&gt; getItem(@PathVariable Long id) {
+<span class="nc" id="L66">        UmsResource umsResource = resourceService.getItem(id);</span>
+<span class="nc" id="L67">        return CommonResult.success(umsResource);</span>
+    }
+
+    @Operation(summary = &quot;根据ID删除后台资源&quot;)
+    @RequestMapping(value = &quot;/delete/{id}&quot;, method = RequestMethod.POST)
+    @ResponseBody
+    public CommonResult delete(@PathVariable Long id) {
+<span class="nc" id="L74">        int count = resourceService.delete(id);</span>
+<span class="nc" id="L75">        dynamicSecurityMetadataSource.clearDataSource();</span>
+<span class="nc bnc" id="L76" title="All 2 branches missed.">        if (count &gt; 0) {</span>
+<span class="nc" id="L77">            return CommonResult.success(count);</span>
+        } else {
+<span class="nc" id="L79">            return CommonResult.failed();</span>
+        }
+    }
+
+    @Operation(summary = &quot;分页模糊查询后台资源&quot;)
+    @RequestMapping(value = &quot;/list&quot;, method = RequestMethod.GET)
+    @ResponseBody
+    public CommonResult&lt;CommonPage&lt;UmsResource&gt;&gt; list(@RequestParam(required = false) Long categoryId,
+                                                      @RequestParam(required = false) String nameKeyword,
+                                                      @RequestParam(required = false) String urlKeyword,
+                                                      @RequestParam(value = &quot;pageSize&quot;, defaultValue = &quot;5&quot;) Integer pageSize,
+                                                      @RequestParam(value = &quot;pageNum&quot;, defaultValue = &quot;1&quot;) Integer pageNum) {
+<span class="nc" id="L91">        List&lt;UmsResource&gt; resourceList = resourceService.list(categoryId,nameKeyword, urlKeyword, pageSize, pageNum);</span>
+<span class="nc" id="L92">        return CommonResult.success(CommonPage.restPage(resourceList));</span>
+    }
+
+    @Operation(summary = &quot;查询所有后台资源&quot;)
+    @RequestMapping(value = &quot;/listAll&quot;, method = RequestMethod.GET)
+    @ResponseBody
+    public CommonResult&lt;List&lt;UmsResource&gt;&gt; listAll() {
+<span class="nc" id="L99">        List&lt;UmsResource&gt; resourceList = resourceService.listAll();</span>
+<span class="nc" id="L100">        return CommonResult.success(resourceList);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

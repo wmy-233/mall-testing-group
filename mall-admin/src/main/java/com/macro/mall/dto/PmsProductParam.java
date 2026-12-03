@@ -1,6 +1,13 @@
 package com.macro.mall.dto;
 
-import com.macro.mall.model.*;
+import com.macro.mall.model.CmsPrefrenceAreaProductRelation;
+import com.macro.mall.model.CmsSubjectProductRelation;
+import com.macro.mall.model.PmsMemberPrice;
+import com.macro.mall.model.PmsProduct;
+import com.macro.mall.model.PmsProductAttributeValue;
+import com.macro.mall.model.PmsProductFullReduction;
+import com.macro.mall.model.PmsProductLadder;
+import com.macro.mall.model.PmsSkuStock;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;

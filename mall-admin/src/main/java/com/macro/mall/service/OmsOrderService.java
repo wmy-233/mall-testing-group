@@ -1,6 +1,10 @@
 package com.macro.mall.service;
 
-import com.macro.mall.dto.*;
+import com.macro.mall.dto.OmsMoneyInfoParam;
+import com.macro.mall.dto.OmsOrderDeliveryParam;
+import com.macro.mall.dto.OmsOrderDetail;
+import com.macro.mall.dto.OmsOrderQueryParam;
+import com.macro.mall.dto.OmsReceiverInfoParam;
 import com.macro.mall.model.OmsOrder;
 import org.springframework.transaction.annotation.Transactional;
 

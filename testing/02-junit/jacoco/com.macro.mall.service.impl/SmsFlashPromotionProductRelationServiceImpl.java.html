@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="zh"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SmsFlashPromotionProductRelationServiceImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">mall-admin</a> &gt; <a href="index.source.html" class="el_package">com.macro.mall.service.impl</a> &gt; <span class="el_source">SmsFlashPromotionProductRelationServiceImpl.java</span></div><h1>SmsFlashPromotionProductRelationServiceImpl.java</h1><pre class="source lang-java linenums">package com.macro.mall.service.impl;
+
+import com.github.pagehelper.PageHelper;
+import com.macro.mall.dao.SmsFlashPromotionProductRelationDao;
+import com.macro.mall.dto.SmsFlashPromotionProduct;
+import com.macro.mall.mapper.SmsFlashPromotionProductRelationMapper;
+import com.macro.mall.model.SmsFlashPromotionProductRelation;
+import com.macro.mall.model.SmsFlashPromotionProductRelationExample;
+import com.macro.mall.service.SmsFlashPromotionProductRelationService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+/**
+ * 限时购商品关联管理Service实现类
+ * Created by macro on 2018/11/16.
+ */
+@Service
+<span class="nc" id="L20">public class SmsFlashPromotionProductRelationServiceImpl implements SmsFlashPromotionProductRelationService {</span>
+    @Autowired
+    private SmsFlashPromotionProductRelationMapper relationMapper;
+    @Autowired
+    private SmsFlashPromotionProductRelationDao relationDao;
+    @Override
+    public int create(List&lt;SmsFlashPromotionProductRelation&gt; relationList) {
+<span class="nc bnc" id="L27" title="All 2 branches missed.">        for (SmsFlashPromotionProductRelation relation : relationList) {</span>
+<span class="nc" id="L28">            relationMapper.insert(relation);</span>
+<span class="nc" id="L29">        }</span>
+<span class="nc" id="L30">        return relationList.size();</span>
+    }
+
+    @Override
+    public int update(Long id, SmsFlashPromotionProductRelation relation) {
+<span class="nc" id="L35">        relation.setId(id);</span>
+<span class="nc" id="L36">        return relationMapper.updateByPrimaryKey(relation);</span>
+    }
+
+    @Override
+    public int delete(Long id) {
+<span class="nc" id="L41">        return relationMapper.deleteByPrimaryKey(id);</span>
+    }
+
+    @Override
+    public SmsFlashPromotionProductRelation getItem(Long id) {
+<span class="nc" id="L46">        return relationMapper.selectByPrimaryKey(id);</span>
+    }
+
+    @Override
+    public List&lt;SmsFlashPromotionProduct&gt; list(Long flashPromotionId, Long flashPromotionSessionId, Integer pageSize, Integer pageNum) {
+<span class="nc" id="L51">        PageHelper.startPage(pageNum,pageSize);</span>
+<span class="nc" id="L52">        return relationDao.getList(flashPromotionId,flashPromotionSessionId);</span>
+    }
+
+    @Override
+    public long getCount(Long flashPromotionId, Long flashPromotionSessionId) {
+<span class="nc" id="L57">        SmsFlashPromotionProductRelationExample example = new SmsFlashPromotionProductRelationExample();</span>
+<span class="nc" id="L58">        example.createCriteria()</span>
+<span class="nc" id="L59">                .andFlashPromotionIdEqualTo(flashPromotionId)</span>
+<span class="nc" id="L60">                .andFlashPromotionSessionIdEqualTo(flashPromotionSessionId);</span>
+<span class="nc" id="L61">        return relationMapper.countByExample(example);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

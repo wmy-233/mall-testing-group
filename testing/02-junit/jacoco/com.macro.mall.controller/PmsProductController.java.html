@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="zh"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PmsProductController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">mall-admin</a> &gt; <a href="index.source.html" class="el_package">com.macro.mall.controller</a> &gt; <span class="el_source">PmsProductController.java</span></div><h1>PmsProductController.java</h1><pre class="source lang-java linenums">package com.macro.mall.controller;
+
+
+import org.springframework.web.bind.annotation.RequestMethod;
+import com.macro.mall.common.api.CommonPage;
+import com.macro.mall.common.api.CommonResult;
+import com.macro.mall.dto.PmsProductParam;
+import com.macro.mall.dto.PmsProductQueryParam;
+import com.macro.mall.dto.PmsProductResult;
+import com.macro.mall.model.PmsProduct;
+import com.macro.mall.service.PmsProductService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
+import java.util.List;
+
+/**
+ * 商品管理Controller
+ * Created by macro on 2018/4/26.
+ */
+@Controller
+@Tag(name = &quot;PmsProductController&quot;, description = &quot;商品管理&quot;)
+@RequestMapping(&quot;/product&quot;)
+<span class="nc" id="L30">public class PmsProductController {</span>
+    @Autowired
+    private PmsProductService productService;
+
+    @Operation(summary = &quot;创建商品&quot;)
+    @RequestMapping(value = &quot;/create&quot;, method = RequestMethod.POST)
+    @ResponseBody
+    public CommonResult create(@RequestBody PmsProductParam productParam) {
+<span class="nc" id="L38">        int count = productService.create(productParam);</span>
+<span class="nc bnc" id="L39" title="All 2 branches missed.">        if (count &gt; 0) {</span>
+<span class="nc" id="L40">            return CommonResult.success(count);</span>
+        } else {
+<span class="nc" id="L42">            return CommonResult.failed();</span>
+        }
+    }
+
+    @Operation(summary = &quot;根据商品id获取商品编辑信息&quot;)
+    @RequestMapping(value = &quot;/updateInfo/{id}&quot;, method = RequestMethod.GET)
+    @ResponseBody
+    public CommonResult&lt;PmsProductResult&gt; getUpdateInfo(@PathVariable Long id) {
+<span class="nc" id="L50">        PmsProductResult productResult = productService.getUpdateInfo(id);</span>
+<span class="nc" id="L51">        return CommonResult.success(productResult);</span>
+    }
+
+    @Operation(summary = &quot;更新商品&quot;)
+    @RequestMapping(value = &quot;/update/{id}&quot;, method = RequestMethod.POST)
+    @ResponseBody
+    public CommonResult update(@PathVariable Long id, @RequestBody PmsProductParam productParam) {
+<span class="nc" id="L58">        int count = productService.update(id, productParam);</span>
+<span class="nc bnc" id="L59" title="All 2 branches missed.">        if (count &gt; 0) {</span>
+<span class="nc" id="L60">            return CommonResult.success(count);</span>
+        } else {
+<span class="nc" id="L62">            return CommonResult.failed();</span>
+        }
+    }
+
+    @Operation(summary = &quot;查询商品&quot;)
+    @RequestMapping(value = &quot;/list&quot;, method = RequestMethod.GET)
+    @ResponseBody
+    public CommonResult&lt;CommonPage&lt;PmsProduct&gt;&gt; getList(PmsProductQueryParam productQueryParam,
+                                                        @RequestParam(value = &quot;pageSize&quot;, defaultValue = &quot;5&quot;) Integer pageSize,
+                                                        @RequestParam(value = &quot;pageNum&quot;, defaultValue = &quot;1&quot;) Integer pageNum) {
+<span class="nc" id="L72">        List&lt;PmsProduct&gt; productList = productService.list(productQueryParam, pageSize, pageNum);</span>
+<span class="nc" id="L73">        return CommonResult.success(CommonPage.restPage(productList));</span>
+    }
+
+    @Operation(summary = &quot;根据商品名称或货号模糊查询&quot;)
+    @RequestMapping(value = &quot;/simpleList&quot;, method = RequestMethod.GET)
+    @ResponseBody
+    public CommonResult&lt;List&lt;PmsProduct&gt;&gt; getList(String keyword) {
+<span class="nc" id="L80">        List&lt;PmsProduct&gt; productList = productService.list(keyword);</span>
+<span class="nc" id="L81">        return CommonResult.success(productList);</span>
+    }
+
+    @Operation(summary = &quot;批量修改审核状态&quot;)
+    @RequestMapping(value = &quot;/update/verifyStatus&quot;, method = RequestMethod.POST)
+    @ResponseBody
+    public CommonResult updateVerifyStatus(@RequestParam(&quot;ids&quot;) List&lt;Long&gt; ids,
+                                           @RequestParam(&quot;verifyStatus&quot;) Integer verifyStatus,
+                                           @RequestParam(&quot;detail&quot;) String detail) {
+<span class="nc" id="L90">        int count = productService.updateVerifyStatus(ids, verifyStatus, detail);</span>
+<span class="nc bnc" id="L91" title="All 2 branches missed.">        if (count &gt; 0) {</span>
+<span class="nc" id="L92">            return CommonResult.success(count);</span>
+        } else {
+<span class="nc" id="L94">            return CommonResult.failed();</span>
+        }
+    }
+
+    @Operation(summary = &quot;批量上下架商品&quot;)
+    @RequestMapping(value = &quot;/update/publishStatus&quot;, method = RequestMethod.POST)
+    @ResponseBody
+    public CommonResult updatePublishStatus(@RequestParam(&quot;ids&quot;) List&lt;Long&gt; ids,
+                                            @RequestParam(&quot;publishStatus&quot;) Integer publishStatus) {
+<span class="nc" id="L103">        int count = productService.updatePublishStatus(ids, publishStatus);</span>
+<span class="nc bnc" id="L104" title="All 2 branches missed.">        if (count &gt; 0) {</span>
+<span class="nc" id="L105">            return CommonResult.success(count);</span>
+        } else {
+<span class="nc" id="L107">            return CommonResult.failed();</span>
+        }
+    }
+
+    @Operation(summary = &quot;批量推荐商品&quot;)
+    @RequestMapping(value = &quot;/update/recommendStatus&quot;, method = RequestMethod.POST)
+    @ResponseBody
+    public CommonResult updateRecommendStatus(@RequestParam(&quot;ids&quot;) List&lt;Long&gt; ids,
+                                              @RequestParam(&quot;recommendStatus&quot;) Integer recommendStatus) {
+<span class="nc" id="L116">        int count = productService.updateRecommendStatus(ids, recommendStatus);</span>
+<span class="nc bnc" id="L117" title="All 2 branches missed.">        if (count &gt; 0) {</span>
+<span class="nc" id="L118">            return CommonResult.success(count);</span>
+        } else {
+<span class="nc" id="L120">            return CommonResult.failed();</span>
+        }
+    }
+
+    @Operation(summary = &quot;批量设为新品&quot;)
+    @RequestMapping(value = &quot;/update/newStatus&quot;, method = RequestMethod.POST)
+    @ResponseBody
+    public CommonResult updateNewStatus(@RequestParam(&quot;ids&quot;) List&lt;Long&gt; ids,
+                                        @RequestParam(&quot;newStatus&quot;) Integer newStatus) {
+<span class="nc" id="L129">        int count = productService.updateNewStatus(ids, newStatus);</span>
+<span class="nc bnc" id="L130" title="All 2 branches missed.">        if (count &gt; 0) {</span>
+<span class="nc" id="L131">            return CommonResult.success(count);</span>
+        } else {
+<span class="nc" id="L133">            return CommonResult.failed();</span>
+        }
+    }
+
+    @Operation(summary = &quot;批量修改删除状态&quot;)
+    @RequestMapping(value = &quot;/update/deleteStatus&quot;, method = RequestMethod.POST)
+    @ResponseBody
+    public CommonResult updateDeleteStatus(@RequestParam(&quot;ids&quot;) List&lt;Long&gt; ids,
+                                           @RequestParam(&quot;deleteStatus&quot;) Integer deleteStatus) {
+<span class="nc" id="L142">        int count = productService.updateDeleteStatus(ids, deleteStatus);</span>
+<span class="nc bnc" id="L143" title="All 2 branches missed.">        if (count &gt; 0) {</span>
+<span class="nc" id="L144">            return CommonResult.success(count);</span>
+        } else {
+<span class="nc" id="L146">            return CommonResult.failed();</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,301 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="zh"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UmsAdminServiceImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">mall-admin</a> &gt; <a href="index.source.html" class="el_package">com.macro.mall.service.impl</a> &gt; <span class="el_source">UmsAdminServiceImpl.java</span></div><h1>UmsAdminServiceImpl.java</h1><pre class="source lang-java linenums">package com.macro.mall.service.impl;
+
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
+import com.github.pagehelper.PageHelper;
+import com.macro.mall.bo.AdminUserDetails;
+import com.macro.mall.common.exception.Asserts;
+import com.macro.mall.common.util.RequestUtil;
+import com.macro.mall.dao.UmsAdminRoleRelationDao;
+import com.macro.mall.dto.UmsAdminParam;
+import com.macro.mall.dto.UpdateAdminPasswordParam;
+import com.macro.mall.mapper.UmsAdminLoginLogMapper;
+import com.macro.mall.mapper.UmsAdminMapper;
+import com.macro.mall.mapper.UmsAdminRoleRelationMapper;
+import com.macro.mall.model.UmsAdmin;
+import com.macro.mall.model.UmsAdminExample;
+import com.macro.mall.model.UmsAdminLoginLog;
+import com.macro.mall.model.UmsAdminRoleRelation;
+import com.macro.mall.model.UmsAdminRoleRelationExample;
+import com.macro.mall.model.UmsResource;
+import com.macro.mall.model.UmsRole;
+import com.macro.mall.security.util.JwtTokenUtil;
+import com.macro.mall.security.util.SpringUtil;
+import com.macro.mall.service.UmsAdminCacheService;
+import com.macro.mall.service.UmsAdminService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
+
+import jakarta.servlet.http.HttpServletRequest;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+
+/**
+ * 后台用户管理Service实现类
+ * Created by macro on 2018/4/26.
+ */
+@Service
+<span class="nc" id="L51">public class UmsAdminServiceImpl implements UmsAdminService {</span>
+<span class="nc" id="L52">    private static final Logger LOGGER = LoggerFactory.getLogger(UmsAdminServiceImpl.class);</span>
+    @Autowired
+    private JwtTokenUtil jwtTokenUtil;
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+    @Autowired
+    private UmsAdminMapper adminMapper;
+    @Autowired
+    private UmsAdminRoleRelationMapper adminRoleRelationMapper;
+    @Autowired
+    private UmsAdminRoleRelationDao adminRoleRelationDao;
+    @Autowired
+    private UmsAdminLoginLogMapper loginLogMapper;
+
+    @Override
+    public UmsAdmin getAdminByUsername(String username) {
+        //先从缓存中获取数据
+<span class="nc" id="L69">        UmsAdmin admin = getCacheService().getAdmin(username);</span>
+<span class="nc bnc" id="L70" title="All 2 branches missed.">        if (admin != null) {</span>
+<span class="nc" id="L71">            return admin;</span>
+        }
+        //缓存中没有从数据库中获取
+<span class="nc" id="L74">        UmsAdminExample example = new UmsAdminExample();</span>
+<span class="nc" id="L75">        example.createCriteria().andUsernameEqualTo(username);</span>
+<span class="nc" id="L76">        List&lt;UmsAdmin&gt; adminList = adminMapper.selectByExample(example);</span>
+<span class="nc bnc" id="L77" title="All 4 branches missed.">        if (adminList != null &amp;&amp; adminList.size() &gt; 0) {</span>
+<span class="nc" id="L78">            admin = adminList.get(0);</span>
+            //将数据库中的数据存入缓存中
+<span class="nc" id="L80">            getCacheService().setAdmin(admin);</span>
+<span class="nc" id="L81">            return admin;</span>
+        }
+<span class="nc" id="L83">        return null;</span>
+    }
+
+    @Override
+    public UmsAdmin register(UmsAdminParam umsAdminParam) {
+<span class="nc" id="L88">        UmsAdmin umsAdmin = new UmsAdmin();</span>
+<span class="nc" id="L89">        BeanUtils.copyProperties(umsAdminParam, umsAdmin);</span>
+<span class="nc" id="L90">        umsAdmin.setCreateTime(new Date());</span>
+<span class="nc" id="L91">        umsAdmin.setStatus(1);</span>
+        //查询是否有相同用户名的用户
+<span class="nc" id="L93">        UmsAdminExample example = new UmsAdminExample();</span>
+<span class="nc" id="L94">        example.createCriteria().andUsernameEqualTo(umsAdmin.getUsername());</span>
+<span class="nc" id="L95">        List&lt;UmsAdmin&gt; umsAdminList = adminMapper.selectByExample(example);</span>
+<span class="nc bnc" id="L96" title="All 2 branches missed.">        if (umsAdminList.size() &gt; 0) {</span>
+<span class="nc" id="L97">            return null;</span>
+        }
+        //将密码进行加密操作
+<span class="nc" id="L100">        String encodePassword = passwordEncoder.encode(umsAdmin.getPassword());</span>
+<span class="nc" id="L101">        umsAdmin.setPassword(encodePassword);</span>
+<span class="nc" id="L102">        adminMapper.insert(umsAdmin);</span>
+<span class="nc" id="L103">        return umsAdmin;</span>
+    }
+
+    @Override
+    public String login(String username, String password) {
+<span class="nc" id="L108">        String token = null;</span>
+        //密码需要客户端加密后传递
+        try {
+<span class="nc" id="L111">            UserDetails userDetails = loadUserByUsername(username);</span>
+<span class="nc bnc" id="L112" title="All 2 branches missed.">            if(!passwordEncoder.matches(password,userDetails.getPassword())){</span>
+<span class="nc" id="L113">                Asserts.fail(&quot;密码不正确&quot;);</span>
+            }
+<span class="nc bnc" id="L115" title="All 2 branches missed.">            if(!userDetails.isEnabled()){</span>
+<span class="nc" id="L116">                Asserts.fail(&quot;帐号已被禁用&quot;);</span>
+            }
+<span class="nc" id="L118">            UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());</span>
+<span class="nc" id="L119">            SecurityContextHolder.getContext().setAuthentication(authentication);</span>
+<span class="nc" id="L120">            token = jwtTokenUtil.generateToken(userDetails);</span>
+//            updateLoginTimeByUsername(username);
+<span class="nc" id="L122">            insertLoginLog(username);</span>
+<span class="nc" id="L123">        } catch (AuthenticationException e) {</span>
+<span class="nc" id="L124">            LOGGER.warn(&quot;登录异常:{}&quot;, e.getMessage());</span>
+<span class="nc" id="L125">        }</span>
+<span class="nc" id="L126">        return token;</span>
+    }
+
+    /**
+     * 添加登录记录
+     * @param username 用户名
+     */
+    private void insertLoginLog(String username) {
+<span class="nc" id="L134">        UmsAdmin admin = getAdminByUsername(username);</span>
+<span class="nc bnc" id="L135" title="All 2 branches missed.">        if (admin == null) {</span>
+<span class="nc" id="L136">            return;</span>
+        }
+<span class="nc" id="L138">        UmsAdminLoginLog loginLog = new UmsAdminLoginLog();</span>
+<span class="nc" id="L139">        loginLog.setAdminId(admin.getId());</span>
+<span class="nc" id="L140">        loginLog.setCreateTime(new Date());</span>
+<span class="nc" id="L141">        ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();</span>
+<span class="nc bnc" id="L142" title="All 2 branches missed.">        if (attributes == null) {</span>
+<span class="nc" id="L143">            return;</span>
+        }
+<span class="nc" id="L145">        HttpServletRequest request = attributes.getRequest();</span>
+<span class="nc" id="L146">        loginLog.setIp(RequestUtil.getRequestIp(request));</span>
+<span class="nc" id="L147">        loginLogMapper.insert(loginLog);</span>
+<span class="nc" id="L148">    }</span>
+
+    /**
+     * 根据用户名修改登录时间
+     */
+    private void updateLoginTimeByUsername(String username) {
+<span class="nc" id="L154">        UmsAdmin record = new UmsAdmin();</span>
+<span class="nc" id="L155">        record.setLoginTime(new Date());</span>
+<span class="nc" id="L156">        UmsAdminExample example = new UmsAdminExample();</span>
+<span class="nc" id="L157">        example.createCriteria().andUsernameEqualTo(username);</span>
+<span class="nc" id="L158">        adminMapper.updateByExampleSelective(record, example);</span>
+<span class="nc" id="L159">    }</span>
+
+    @Override
+    public String refreshToken(String oldToken) {
+<span class="nc" id="L163">        return jwtTokenUtil.refreshHeadToken(oldToken);</span>
+    }
+
+    @Override
+    public UmsAdmin getItem(Long id) {
+<span class="nc" id="L168">        return adminMapper.selectByPrimaryKey(id);</span>
+    }
+
+    @Override
+    public List&lt;UmsAdmin&gt; list(String keyword, Integer pageSize, Integer pageNum) {
+<span class="nc" id="L173">        PageHelper.startPage(pageNum, pageSize);</span>
+<span class="nc" id="L174">        UmsAdminExample example = new UmsAdminExample();</span>
+<span class="nc" id="L175">        UmsAdminExample.Criteria criteria = example.createCriteria();</span>
+<span class="nc bnc" id="L176" title="All 2 branches missed.">        if (!StrUtil.isEmpty(keyword)) {</span>
+<span class="nc" id="L177">            criteria.andUsernameLike(&quot;%&quot; + keyword + &quot;%&quot;);</span>
+<span class="nc" id="L178">            example.or(example.createCriteria().andNickNameLike(&quot;%&quot; + keyword + &quot;%&quot;));</span>
+        }
+<span class="nc" id="L180">        return adminMapper.selectByExample(example);</span>
+    }
+
+    @Override
+    public int update(Long id, UmsAdmin admin) {
+<span class="nc" id="L185">        admin.setId(id);</span>
+<span class="nc" id="L186">        UmsAdmin rawAdmin = adminMapper.selectByPrimaryKey(id);</span>
+<span class="nc bnc" id="L187" title="All 2 branches missed.">        if(rawAdmin.getPassword().equals(admin.getPassword())){</span>
+            //与原加密密码相同的不需要修改
+<span class="nc" id="L189">            admin.setPassword(null);</span>
+        }else{
+            //与原加密密码不同的需要加密修改
+<span class="nc bnc" id="L192" title="All 2 branches missed.">            if(StrUtil.isEmpty(admin.getPassword())){</span>
+<span class="nc" id="L193">                admin.setPassword(null);</span>
+            }else{
+<span class="nc" id="L195">                admin.setPassword(passwordEncoder.encode(admin.getPassword()));</span>
+            }
+        }
+<span class="nc" id="L198">        int count = adminMapper.updateByPrimaryKeySelective(admin);</span>
+<span class="nc" id="L199">        getCacheService().delAdmin(id);</span>
+<span class="nc" id="L200">        return count;</span>
+    }
+
+    @Override
+    public int delete(Long id) {
+<span class="nc" id="L205">        int count = adminMapper.deleteByPrimaryKey(id);</span>
+<span class="nc" id="L206">        getCacheService().delAdmin(id);</span>
+<span class="nc" id="L207">        getCacheService().delResourceList(id);</span>
+<span class="nc" id="L208">        return count;</span>
+    }
+
+    @Override
+    public int updateRole(Long adminId, List&lt;Long&gt; roleIds) {
+<span class="nc bnc" id="L213" title="All 2 branches missed.">        int count = roleIds == null ? 0 : roleIds.size();</span>
+        //先删除原来的关系
+<span class="nc" id="L215">        UmsAdminRoleRelationExample adminRoleRelationExample = new UmsAdminRoleRelationExample();</span>
+<span class="nc" id="L216">        adminRoleRelationExample.createCriteria().andAdminIdEqualTo(adminId);</span>
+<span class="nc" id="L217">        adminRoleRelationMapper.deleteByExample(adminRoleRelationExample);</span>
+        //建立新关系
+<span class="nc bnc" id="L219" title="All 2 branches missed.">        if (!CollectionUtils.isEmpty(roleIds)) {</span>
+<span class="nc" id="L220">            List&lt;UmsAdminRoleRelation&gt; list = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L221" title="All 2 branches missed.">            for (Long roleId : roleIds) {</span>
+<span class="nc" id="L222">                UmsAdminRoleRelation roleRelation = new UmsAdminRoleRelation();</span>
+<span class="nc" id="L223">                roleRelation.setAdminId(adminId);</span>
+<span class="nc" id="L224">                roleRelation.setRoleId(roleId);</span>
+<span class="nc" id="L225">                list.add(roleRelation);</span>
+<span class="nc" id="L226">            }</span>
+<span class="nc" id="L227">            adminRoleRelationDao.insertList(list);</span>
+        }
+<span class="nc" id="L229">        getCacheService().delResourceList(adminId);</span>
+<span class="nc" id="L230">        return count;</span>
+    }
+
+    @Override
+    public List&lt;UmsRole&gt; getRoleList(Long adminId) {
+<span class="nc" id="L235">        return adminRoleRelationDao.getRoleList(adminId);</span>
+    }
+
+    @Override
+    public List&lt;UmsResource&gt; getResourceList(Long adminId) {
+        //先从缓存中获取数据
+<span class="nc" id="L241">        List&lt;UmsResource&gt; resourceList = getCacheService().getResourceList(adminId);</span>
+<span class="nc bnc" id="L242" title="All 2 branches missed.">        if(CollUtil.isNotEmpty(resourceList)){</span>
+<span class="nc" id="L243">            return  resourceList;</span>
+        }
+        //缓存中没有从数据库中获取
+<span class="nc" id="L246">        resourceList = adminRoleRelationDao.getResourceList(adminId);</span>
+<span class="nc bnc" id="L247" title="All 2 branches missed.">        if(CollUtil.isNotEmpty(resourceList)){</span>
+            //将数据库中的数据存入缓存中
+<span class="nc" id="L249">            getCacheService().setResourceList(adminId,resourceList);</span>
+        }
+<span class="nc" id="L251">        return resourceList;</span>
+    }
+
+    @Override
+    public int updatePassword(UpdateAdminPasswordParam param) {
+<span class="nc bnc" id="L256" title="All 2 branches missed.">        if(StrUtil.isEmpty(param.getUsername())</span>
+<span class="nc bnc" id="L257" title="All 2 branches missed.">                ||StrUtil.isEmpty(param.getOldPassword())</span>
+<span class="nc bnc" id="L258" title="All 2 branches missed.">                ||StrUtil.isEmpty(param.getNewPassword())){</span>
+<span class="nc" id="L259">            return -1;</span>
+        }
+<span class="nc" id="L261">        UmsAdminExample example = new UmsAdminExample();</span>
+<span class="nc" id="L262">        example.createCriteria().andUsernameEqualTo(param.getUsername());</span>
+<span class="nc" id="L263">        List&lt;UmsAdmin&gt; adminList = adminMapper.selectByExample(example);</span>
+<span class="nc bnc" id="L264" title="All 2 branches missed.">        if(CollUtil.isEmpty(adminList)){</span>
+<span class="nc" id="L265">            return -2;</span>
+        }
+<span class="nc" id="L267">        UmsAdmin umsAdmin = adminList.get(0);</span>
+<span class="nc bnc" id="L268" title="All 2 branches missed.">        if(!passwordEncoder.matches(param.getOldPassword(),umsAdmin.getPassword())){</span>
+<span class="nc" id="L269">            return -3;</span>
+        }
+<span class="nc" id="L271">        umsAdmin.setPassword(passwordEncoder.encode(param.getNewPassword()));</span>
+<span class="nc" id="L272">        adminMapper.updateByPrimaryKey(umsAdmin);</span>
+<span class="nc" id="L273">        getCacheService().delAdmin(umsAdmin.getId());</span>
+<span class="nc" id="L274">        return 1;</span>
+    }
+
+    @Override
+    public UserDetails loadUserByUsername(String username){
+        //获取用户信息
+<span class="nc" id="L280">        UmsAdmin admin = getAdminByUsername(username);</span>
+<span class="nc bnc" id="L281" title="All 2 branches missed.">        if (admin != null) {</span>
+<span class="nc" id="L282">            List&lt;UmsResource&gt; resourceList = getResourceList(admin.getId());</span>
+<span class="nc" id="L283">            return new AdminUserDetails(admin,resourceList);</span>
+        }
+<span class="nc" id="L285">        throw new UsernameNotFoundException(&quot;用户名或密码错误&quot;);</span>
+    }
+
+    @Override
+    public UmsAdminCacheService getCacheService() {
+<span class="nc" id="L290">        return SpringUtil.getBean(UmsAdminCacheService.class);</span>
+    }
+
+    @Override
+    public void logout(String username) {
+        //清空缓存中的用户相关数据
+<span class="nc" id="L296">        UmsAdmin admin = getCacheService().getAdmin(username);</span>
+<span class="nc" id="L297">        getCacheService().delAdmin(admin.getId());</span>
+<span class="nc" id="L298">        getCacheService().delResourceList(admin.getId());</span>
+<span class="nc" id="L299">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

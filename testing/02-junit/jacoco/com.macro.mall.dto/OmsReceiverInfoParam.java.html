@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="zh"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OmsReceiverInfoParam.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">mall-admin</a> &gt; <a href="index.source.html" class="el_package">com.macro.mall.dto</a> &gt; <span class="el_source">OmsReceiverInfoParam.java</span></div><h1>OmsReceiverInfoParam.java</h1><pre class="source lang-java linenums">package com.macro.mall.dto;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Getter;
+import lombok.Setter;
+
+/**
+ * 订单修改收货人信息参数
+ * Created by macro on 2018/10/29.
+ */
+@Getter
+@Setter
+<span class="nc" id="L13">public class OmsReceiverInfoParam {</span>
+    @Schema(title =  &quot;订单ID&quot;)
+    private Long orderId;
+    @Schema(title =  &quot;收货人姓名&quot;)
+    private String receiverName;
+    @Schema(title =  &quot;收货人电话&quot;)
+    private String receiverPhone;
+    @Schema(title =  &quot;收货人邮编&quot;)
+    private String receiverPostCode;
+    @Schema(title =  &quot;详细地址&quot;)
+    private String receiverDetailAddress;
+    @Schema(title =  &quot;省份/直辖市&quot;)
+    private String receiverProvince;
+    @Schema(title =  &quot;城市&quot;)
+    private String receiverCity;
+    @Schema(title =  &quot;区&quot;)
+    private String receiverRegion;
+    @Schema(title =  &quot;订单状态：0-&gt;待付款；1-&gt;待发货；2-&gt;已发货；3-&gt;已完成；4-&gt;已关闭；5-&gt;无效订单&quot;)
+    private Integer status;
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

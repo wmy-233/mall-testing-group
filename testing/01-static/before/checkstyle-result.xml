@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="10.21.4">
+<file name="E:\project_java\mall-testing-group\mall-admin\src\main\java\com\macro\mall\config\SpringDocConfig.java">
+<error line="10" column="8" severity="warning" message="无用导入 - org.springdoc.core.customizers.GlobalOpenApiCustomizer 。" source="com.puppycrawl.tools.checkstyle.checks.imports.UnusedImportsCheck"/>
+</file>
+<file name="E:\project_java\mall-testing-group\mall-admin\src\main\java\com\macro\mall\controller\MinioController.java">
+<error line="8" column="16" severity="warning" message="不应使用 &apos;.*&apos; 形式的导入 - io.minio.* 。" source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+<error line="16" column="47" severity="warning" message="不应使用 &apos;.*&apos; 形式的导入 - org.springframework.web.bind.annotation.* 。" source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+</file>
+<file name="E:\project_java\mall-testing-group\mall-admin\src\main\java\com\macro\mall\controller\OmsOrderController.java">
+<error line="5" column="26" severity="warning" message="不应使用 &apos;.*&apos; 形式的导入 - com.macro.mall.dto.* 。" source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+<error line="12" column="47" severity="warning" message="不应使用 &apos;.*&apos; 形式的导入 - org.springframework.web.bind.annotation.* 。" source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+</file>
+<file name="E:\project_java\mall-testing-group\mall-admin\src\main\java\com\macro\mall\controller\OmsOrderReturnApplyController.java">
+<error line="14" column="47" severity="warning" message="不应使用 &apos;.*&apos; 形式的导入 - org.springframework.web.bind.annotation.* 。" source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+</file>
+<file name="E:\project_java\mall-testing-group\mall-admin\src\main\java\com\macro\mall\controller\OmsOrderReturnReasonController.java">
+<error line="11" column="47" severity="warning" message="不应使用 &apos;.*&apos; 形式的导入 - org.springframework.web.bind.annotation.* 。" source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+</file>
+<file name="E:\project_java\mall-testing-group\mall-admin\src\main\java\com\macro\mall\controller\OmsOrderSettingController.java">
+<error line="10" column="47" severity="warning" message="不应使用 &apos;.*&apos; 形式的导入 - org.springframework.web.bind.annotation.* 。" source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+</file>
+<file name="E:\project_java\mall-testing-group\mall-admin\src\main\java\com\macro\mall\controller\PmsBrandController.java">
+<error line="13" column="47" severity="warning" message="不应使用 &apos;.*&apos; 形式的导入 - org.springframework.web.bind.annotation.* 。" source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+</file>
+<file name="E:\project_java\mall-testing-group\mall-admin\src\main\java\com\macro\mall\controller\PmsProductAttributeCategoryController.java">
+<error line="12" column="47" severity="warning" message="不应使用 &apos;.*&apos; 形式的导入 - org.springframework.web.bind.annotation.* 。" source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+</file>
+<file name="E:\project_java\mall-testing-group\mall-admin\src\main\java\com\macro\mall\controller\PmsProductAttributeController.java">
+<error line="17" column="47" severity="warning" message="不应使用 &apos;.*&apos; 形式的导入 - org.springframework.web.bind.annotation.* 。" source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+</file>
+<file name="E:\project_java\mall-testing-group\mall-admin\src\main\java\com\macro\mall\controller\PmsProductCategoryController.java">
+<error line="14" column="47" severity="warning" message="不应使用 &apos;.*&apos; 形式的导入 - org.springframework.web.bind.annotation.* 。" source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+</file>
+<file name="E:\project_java\mall-testing-group\mall-admin\src\main\java\com\macro\mall\controller\PmsProductController.java">
+<error line="14" column="47" severity="warning" message="不应使用 &apos;.*&apos; 形式的导入 - org.springframework.web.bind.annotation.* 。" source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+</file>
+<file name="E:\project_java\mall-testing-group\mall-admin\src\main\java\com\macro\mall\controller\PmsSkuStockController.java">
+<error line="10" column="47" severity="warning" message="不应使用 &apos;.*&apos; 形式的导入 - org.springframework.web.bind.annotation.* 。" source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+</file>
+<file name="E:\project_java\mall-testing-group\mall-admin\src\main\java\com\macro\mall\controller\SmsCouponController.java">
+<error line="12" column="47" severity="warning" message="不应使用 &apos;.*&apos; 形式的导入 - org.springframework.web.bind.annotation.* 。" source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+</file>
+<file name="E:\project_java\mall-testing-group\mall-admin\src\main\java\com\macro\mall\controller\SmsFlashPromotionController.java">
+<error line="11" column="47" severity="warning" message="不应使用 &apos;.*&apos; 形式的导入 - org.springframework.web.bind.annotation.* 。" source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+</file>
+<file name="E:\project_java\mall-testing-group\mall-admin\src\main\java\com\macro\mall\controller\SmsFlashPromotionProductRelationController.java">
+<error line="12" column="47" severity="warning" message="不应使用 &apos;.*&apos; 形式的导入 - org.springframework.web.bind.annotation.* 。" source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+</file>
+<file name="E:\project_java\mall-testing-group\mall-admin\src\main\java\com\macro\mall\controller\SmsFlashPromotionSessionController.java">
+<error line="1" severity="warning" message="文件未以空行结尾。" source="com.puppycrawl.tools.checkstyle.checks.NewlineAtEndOfFileCheck"/>
+<error line="11" column="47" severity="warning" message="不应使用 &apos;.*&apos; 形式的导入 - org.springframework.web.bind.annotation.* 。" source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+</file>
+<file name="E:\project_java\mall-testing-group\mall-admin\src\main\java\com\macro\mall\controller\SmsHomeAdvertiseController.java">
+<error line="11" column="47" severity="warning" message="不应使用 &apos;.*&apos; 形式的导入 - org.springframework.web.bind.annotation.* 。" source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+<error line="31" column="9" severity="warning" message="&apos;if&apos; 结构必须使用大括号 &apos;{}&apos;。" source="com.puppycrawl.tools.checkstyle.checks.blocks.NeedBracesCheck"/>
+<error line="41" column="9" severity="warning" message="&apos;if&apos; 结构必须使用大括号 &apos;{}&apos;。" source="com.puppycrawl.tools.checkstyle.checks.blocks.NeedBracesCheck"/>
+<error line="51" column="9" severity="warning" message="&apos;if&apos; 结构必须使用大括号 &apos;{}&apos;。" source="com.puppycrawl.tools.checkstyle.checks.blocks.NeedBracesCheck"/>
+<error line="69" column="9" severity="warning" message="&apos;if&apos; 结构必须使用大括号 &apos;{}&apos;。" source="com.puppycrawl.tools.checkstyle.checks.blocks.NeedBracesCheck"/>
+</file>
+<file name="E:\project_java\mall-testing-group\mall-admin\src\main\java\com\macro\mall\controller\SmsHomeBrandController.java">
+<error line="11" column="47" severity="warning" message="不应使用 &apos;.*&apos; 形式的导入 - org.springframework.web.bind.annotation.* 。" source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+</file>
+<file name="E:\project_java\mall-testing-group\mall-admin\src\main\java\com\macro\mall\controller\SmsHomeNewProductController.java">
+<error line="11" column="47" severity="warning" message="不应使用 &apos;.*&apos; 形式的导入 - org.springframework.web.bind.annotation.* 。" source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+</file>
+<file name="E:\project_java\mall-testing-group\mall-admin\src\main\java\com\macro\mall\controller\SmsHomeRecommendProductController.java">
+<error line="11" column="47" severity="warning" message="不应使用 &apos;.*&apos; 形式的导入 - org.springframework.web.bind.annotation.* 。" source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+</file>
+<file name="E:\project_java\mall-testing-group\mall-admin\src\main\java\com\macro\mall\controller\SmsHomeRecommendSubjectController.java">
+<error line="11" column="47" severity="warning" message="不应使用 &apos;.*&apos; 形式的导入 - org.springframework.web.bind.annotation.* 。" source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+</file>
+<file name="E:\project_java\mall-testing-group\mall-admin\src\main\java\com\macro\mall\controller\UmsAdminController.java">
+<error line="20" column="47" severity="warning" message="不应使用 &apos;.*&apos; 形式的导入 - org.springframework.web.bind.annotation.* 。" source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+</file>
+<file name="E:\project_java\mall-testing-group\mall-admin\src\main\java\com\macro\mall\controller\UmsMenuController.java">
+<error line="12" column="47" severity="warning" message="不应使用 &apos;.*&apos; 形式的导入 - org.springframework.web.bind.annotation.* 。" source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+</file>
+<file name="E:\project_java\mall-testing-group\mall-admin\src\main\java\com\macro\mall\controller\UmsResourceCategoryController.java">
+<error line="10" column="47" severity="warning" message="不应使用 &apos;.*&apos; 形式的导入 - org.springframework.web.bind.annotation.* 。" source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+</file>
+<file name="E:\project_java\mall-testing-group\mall-admin\src\main\java\com\macro\mall\controller\UmsResourceController.java">
+<error line="12" column="47" severity="warning" message="不应使用 &apos;.*&apos; 形式的导入 - org.springframework.web.bind.annotation.* 。" source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+</file>
+<file name="E:\project_java\mall-testing-group\mall-admin\src\main\java\com\macro\mall\controller\UmsRoleController.java">
+<error line="5" column="28" severity="warning" message="不应使用 &apos;.*&apos; 形式的导入 - com.macro.mall.model.* 。" source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+<error line="11" column="47" severity="warning" message="不应使用 &apos;.*&apos; 形式的导入 - org.springframework.web.bind.annotation.* 。" source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+</file>
+<file name="E:\project_java\mall-testing-group\mall-admin\src\main\java\com\macro\mall\dto\PmsProductParam.java">
+<error line="3" column="28" severity="warning" message="不应使用 &apos;.*&apos; 形式的导入 - com.macro.mall.model.* 。" source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+</file>
+<file name="E:\project_java\mall-testing-group\mall-admin\src\main\java\com\macro\mall\service\impl\OmsOrderServiceImpl.java">
+<error line="6" column="26" severity="warning" message="不应使用 &apos;.*&apos; 形式的导入 - com.macro.mall.dto.* 。" source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+</file>
+<file name="E:\project_java\mall-testing-group\mall-admin\src\main\java\com\macro\mall\service\impl\OssServiceImpl.java">
+<error line="29" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="30" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="31" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="32" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="33" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="34" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="35" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="36" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="37" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="38" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="39" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="40" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="41" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="43" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="44" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="46" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="47" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="48" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="49" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="50" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="51" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="52" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="53" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="54" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="55" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="56" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="57" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="58" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="59" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="60" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="61" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="62" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="63" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="64" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="65" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="66" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="67" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="68" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="69" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="70" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="71" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="72" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="73" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="74" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="75" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="76" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="77" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="78" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="79" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="80" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="81" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="82" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="83" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="84" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="85" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="86" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="87" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="89" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="90" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="91" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="92" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="93" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="94" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="95" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="96" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="97" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="98" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="99" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+<error line="100" column="1" severity="warning" message="行内含有制表符 tab 。" source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+</file>
+<file name="E:\project_java\mall-testing-group\mall-admin\src\main\java\com\macro\mall\service\impl\PmsProductCategoryServiceImpl.java">
+<error line="11" column="28" severity="warning" message="不应使用 &apos;.*&apos; 形式的导入 - com.macro.mall.model.* 。" source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+</file>
+<file name="E:\project_java\mall-testing-group\mall-admin\src\main\java\com\macro\mall\service\impl\PmsProductServiceImpl.java">
+<error line="6" column="26" severity="warning" message="不应使用 &apos;.*&apos; 形式的导入 - com.macro.mall.dao.* 。" source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+<error line="10" column="29" severity="warning" message="不应使用 &apos;.*&apos; 形式的导入 - com.macro.mall.mapper.* 。" source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+<error line="11" column="28" severity="warning" message="不应使用 &apos;.*&apos; 形式的导入 - com.macro.mall.model.* 。" source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+<error line="98" column="9" severity="warning" message="&apos;if&apos; 结构必须使用大括号 &apos;{}&apos;。" source="com.puppycrawl.tools.checkstyle.checks.blocks.NeedBracesCheck"/>
+<error line="312" column="13" severity="warning" message="&apos;if&apos; 结构必须使用大括号 &apos;{}&apos;。" source="com.puppycrawl.tools.checkstyle.checks.blocks.NeedBracesCheck"/>
+</file>
+<file name="E:\project_java\mall-testing-group\mall-admin\src\main\java\com\macro\mall\service\impl\SmsCouponServiceImpl.java">
+<error line="12" column="28" severity="warning" message="不应使用 &apos;.*&apos; 形式的导入 - com.macro.mall.model.* 。" source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+</file>
+<file name="E:\project_java\mall-testing-group\mall-admin\src\main\java\com\macro\mall\service\impl\UmsAdminServiceImpl.java">
+<error line="15" column="28" severity="warning" message="不应使用 &apos;.*&apos; 形式的导入 - com.macro.mall.model.* 。" source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+<error line="64" column="9" severity="warning" message="&apos;if&apos; 结构必须使用大括号 &apos;{}&apos;。" source="com.puppycrawl.tools.checkstyle.checks.blocks.NeedBracesCheck"/>
+<error line="127" column="9" severity="warning" message="&apos;if&apos; 结构必须使用大括号 &apos;{}&apos;。" source="com.puppycrawl.tools.checkstyle.checks.blocks.NeedBracesCheck"/>
+</file>
+<file name="E:\project_java\mall-testing-group\mall-admin\src\main\java\com\macro\mall\service\impl\UmsMenuServiceImpl.java">
+<error line="6" column="28" severity="warning" message="不应使用 &apos;.*&apos; 形式的导入 - com.macro.mall.model.* 。" source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+</file>
+<file name="E:\project_java\mall-testing-group\mall-admin\src\main\java\com\macro\mall\service\impl\UmsRoleServiceImpl.java">
+<error line="9" column="28" severity="warning" message="不应使用 &apos;.*&apos; 形式的导入 - com.macro.mall.model.* 。" source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+</file>
+<file name="E:\project_java\mall-testing-group\mall-admin\src\main\java\com\macro\mall\service\OmsOrderService.java">
+<error line="3" column="26" severity="warning" message="不应使用 &apos;.*&apos; 形式的导入 - com.macro.mall.dto.* 。" source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+</file>
+<file name="E:\project_java\mall-testing-group\mall-admin\src\main\java\com\macro\mall\validator\FlagValidator.java">
+<error line="5" column="28" severity="warning" message="不应使用 &apos;.*&apos; 形式的导入 - java.lang.annotation.* 。" source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+</file>
+</checkstyle>

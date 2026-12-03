@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="zh"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SmsHomeBrandServiceImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">mall-admin</a> &gt; <a href="index.source.html" class="el_package">com.macro.mall.service.impl</a> &gt; <span class="el_source">SmsHomeBrandServiceImpl.java</span></div><h1>SmsHomeBrandServiceImpl.java</h1><pre class="source lang-java linenums">package com.macro.mall.service.impl;
+
+import cn.hutool.core.util.StrUtil;
+import com.github.pagehelper.PageHelper;
+import com.macro.mall.mapper.SmsHomeBrandMapper;
+import com.macro.mall.model.SmsHomeBrand;
+import com.macro.mall.model.SmsHomeBrandExample;
+import com.macro.mall.service.SmsHomeBrandService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+/**
+ * 首页品牌管理Service实现类
+ * Created by macro on 2018/11/6.
+ */
+@Service
+<span class="nc" id="L19">public class SmsHomeBrandServiceImpl implements SmsHomeBrandService {</span>
+    @Autowired
+    private SmsHomeBrandMapper homeBrandMapper;
+    @Override
+    public int create(List&lt;SmsHomeBrand&gt; homeBrandList) {
+<span class="nc bnc" id="L24" title="All 2 branches missed.">        for (SmsHomeBrand smsHomeBrand : homeBrandList) {</span>
+<span class="nc" id="L25">            smsHomeBrand.setRecommendStatus(1);</span>
+<span class="nc" id="L26">            smsHomeBrand.setSort(0);</span>
+<span class="nc" id="L27">            homeBrandMapper.insert(smsHomeBrand);</span>
+<span class="nc" id="L28">        }</span>
+<span class="nc" id="L29">        return homeBrandList.size();</span>
+    }
+
+    @Override
+    public int updateSort(Long id, Integer sort) {
+<span class="nc" id="L34">        SmsHomeBrand homeBrand = new SmsHomeBrand();</span>
+<span class="nc" id="L35">        homeBrand.setId(id);</span>
+<span class="nc" id="L36">        homeBrand.setSort(sort);</span>
+<span class="nc" id="L37">        return homeBrandMapper.updateByPrimaryKeySelective(homeBrand);</span>
+    }
+
+    @Override
+    public int delete(List&lt;Long&gt; ids) {
+<span class="nc" id="L42">        SmsHomeBrandExample example = new SmsHomeBrandExample();</span>
+<span class="nc" id="L43">        example.createCriteria().andIdIn(ids);</span>
+<span class="nc" id="L44">        return homeBrandMapper.deleteByExample(example);</span>
+    }
+
+    @Override
+    public int updateRecommendStatus(List&lt;Long&gt; ids, Integer recommendStatus) {
+<span class="nc" id="L49">        SmsHomeBrandExample example = new SmsHomeBrandExample();</span>
+<span class="nc" id="L50">        example.createCriteria().andIdIn(ids);</span>
+<span class="nc" id="L51">        SmsHomeBrand record = new SmsHomeBrand();</span>
+<span class="nc" id="L52">        record.setRecommendStatus(recommendStatus);</span>
+<span class="nc" id="L53">        return homeBrandMapper.updateByExampleSelective(record,example);</span>
+    }
+
+    @Override
+    public List&lt;SmsHomeBrand&gt; list(String brandName, Integer recommendStatus, Integer pageSize, Integer pageNum) {
+<span class="nc" id="L58">        PageHelper.startPage(pageNum,pageSize);</span>
+<span class="nc" id="L59">        SmsHomeBrandExample example = new SmsHomeBrandExample();</span>
+<span class="nc" id="L60">        SmsHomeBrandExample.Criteria criteria = example.createCriteria();</span>
+<span class="nc bnc" id="L61" title="All 2 branches missed.">        if(!StrUtil.isEmpty(brandName)){</span>
+<span class="nc" id="L62">            criteria.andBrandNameLike(&quot;%&quot;+brandName+&quot;%&quot;);</span>
+        }
+<span class="nc bnc" id="L64" title="All 2 branches missed.">        if(recommendStatus!=null){</span>
+<span class="nc" id="L65">            criteria.andRecommendStatusEqualTo(recommendStatus);</span>
+        }
+<span class="nc" id="L67">        example.setOrderByClause(&quot;sort desc&quot;);</span>
+<span class="nc" id="L68">        return homeBrandMapper.selectByExample(example);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

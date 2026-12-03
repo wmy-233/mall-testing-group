@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="zh"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SmsHomeAdvertiseServiceImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">mall-admin</a> &gt; <a href="index.source.html" class="el_package">com.macro.mall.service.impl</a> &gt; <span class="el_source">SmsHomeAdvertiseServiceImpl.java</span></div><h1>SmsHomeAdvertiseServiceImpl.java</h1><pre class="source lang-java linenums">package com.macro.mall.service.impl;
+
+import cn.hutool.core.util.StrUtil;
+import com.github.pagehelper.PageHelper;
+import com.macro.mall.mapper.SmsHomeAdvertiseMapper;
+import com.macro.mall.model.SmsHomeAdvertise;
+import com.macro.mall.model.SmsHomeAdvertiseExample;
+import com.macro.mall.service.SmsHomeAdvertiseService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.List;
+
+/**
+ * 首页广告管理Service实现类
+ * Created by macro on 2018/11/7.
+ */
+@Service
+<span class="nc" id="L22">public class SmsHomeAdvertiseServiceImpl implements SmsHomeAdvertiseService {</span>
+    @Autowired
+    private SmsHomeAdvertiseMapper advertiseMapper;
+
+    @Override
+    public int create(SmsHomeAdvertise advertise) {
+<span class="nc" id="L28">        advertise.setClickCount(0);</span>
+<span class="nc" id="L29">        advertise.setOrderCount(0);</span>
+<span class="nc" id="L30">        return advertiseMapper.insert(advertise);</span>
+    }
+
+    @Override
+    public int delete(List&lt;Long&gt; ids) {
+<span class="nc" id="L35">        SmsHomeAdvertiseExample example = new SmsHomeAdvertiseExample();</span>
+<span class="nc" id="L36">        example.createCriteria().andIdIn(ids);</span>
+<span class="nc" id="L37">        return advertiseMapper.deleteByExample(example);</span>
+    }
+
+    @Override
+    public int updateStatus(Long id, Integer status) {
+<span class="nc" id="L42">        SmsHomeAdvertise record = new SmsHomeAdvertise();</span>
+<span class="nc" id="L43">        record.setId(id);</span>
+<span class="nc" id="L44">        record.setStatus(status);</span>
+<span class="nc" id="L45">        return advertiseMapper.updateByPrimaryKeySelective(record);</span>
+    }
+
+    @Override
+    public SmsHomeAdvertise getItem(Long id) {
+<span class="nc" id="L50">        return advertiseMapper.selectByPrimaryKey(id);</span>
+    }
+
+    @Override
+    public int update(Long id, SmsHomeAdvertise advertise) {
+<span class="nc" id="L55">        advertise.setId(id);</span>
+<span class="nc" id="L56">        return advertiseMapper.updateByPrimaryKeySelective(advertise);</span>
+    }
+
+    @Override
+    public List&lt;SmsHomeAdvertise&gt; list(String name, Integer type, String endTime, Integer pageSize, Integer pageNum) {
+<span class="nc" id="L61">        PageHelper.startPage(pageNum, pageSize);</span>
+<span class="nc" id="L62">        SmsHomeAdvertiseExample example = new SmsHomeAdvertiseExample();</span>
+<span class="nc" id="L63">        SmsHomeAdvertiseExample.Criteria criteria = example.createCriteria();</span>
+<span class="nc bnc" id="L64" title="All 2 branches missed.">        if (!StrUtil.isEmpty(name)) {</span>
+<span class="nc" id="L65">            criteria.andNameLike(&quot;%&quot; + name + &quot;%&quot;);</span>
+        }
+<span class="nc bnc" id="L67" title="All 2 branches missed.">        if (type != null) {</span>
+<span class="nc" id="L68">            criteria.andTypeEqualTo(type);</span>
+        }
+<span class="nc bnc" id="L70" title="All 2 branches missed.">        if (!StrUtil.isEmpty(endTime)) {</span>
+<span class="nc" id="L71">            String startStr = endTime + &quot; 00:00:00&quot;;</span>
+<span class="nc" id="L72">            String endStr = endTime + &quot; 23:59:59&quot;;</span>
+<span class="nc" id="L73">            SimpleDateFormat sdf = new SimpleDateFormat(&quot;yyyy-MM-dd HH:mm:ss&quot;);</span>
+<span class="nc" id="L74">            Date start = null;</span>
+            try {
+<span class="nc" id="L76">                start = sdf.parse(startStr);</span>
+<span class="nc" id="L77">            } catch (ParseException e) {</span>
+<span class="nc" id="L78">                e.printStackTrace();</span>
+<span class="nc" id="L79">            }</span>
+<span class="nc" id="L80">            Date end = null;</span>
+            try {
+<span class="nc" id="L82">                end = sdf.parse(endStr);</span>
+<span class="nc" id="L83">            } catch (ParseException e) {</span>
+<span class="nc" id="L84">                e.printStackTrace();</span>
+<span class="nc" id="L85">            }</span>
+<span class="nc bnc" id="L86" title="All 4 branches missed.">            if (start != null &amp;&amp; end != null) {</span>
+<span class="nc" id="L87">                criteria.andEndTimeBetween(start, end);</span>
+            }
+        }
+<span class="nc" id="L90">        example.setOrderByClause(&quot;sort desc&quot;);</span>
+<span class="nc" id="L91">        return advertiseMapper.selectByExample(example);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

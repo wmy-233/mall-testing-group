@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="zh"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OmsOrderServiceImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">mall-admin</a> &gt; <a href="index.source.html" class="el_package">com.macro.mall.service.impl</a> &gt; <span class="el_source">OmsOrderServiceImpl.java</span></div><h1>OmsOrderServiceImpl.java</h1><pre class="source lang-java linenums">package com.macro.mall.service.impl;
+
+import com.github.pagehelper.PageHelper;
+import com.macro.mall.dao.OmsOrderDao;
+import com.macro.mall.dao.OmsOrderOperateHistoryDao;
+import com.macro.mall.dto.OmsMoneyInfoParam;
+import com.macro.mall.dto.OmsOrderDeliveryParam;
+import com.macro.mall.dto.OmsOrderDetail;
+import com.macro.mall.dto.OmsOrderQueryParam;
+import com.macro.mall.dto.OmsReceiverInfoParam;
+import com.macro.mall.mapper.OmsOrderMapper;
+import com.macro.mall.mapper.OmsOrderOperateHistoryMapper;
+import com.macro.mall.model.OmsOrder;
+import com.macro.mall.model.OmsOrderExample;
+import com.macro.mall.model.OmsOrderOperateHistory;
+import com.macro.mall.service.OmsOrderService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.Date;
+import java.util.List;
+import java.util.stream.Collectors;
+
+/**
+ * 订单管理Service实现类
+ * Created by macro on 2018/10/11.
+ */
+@Service
+<span class="nc" id="L29">public class OmsOrderServiceImpl implements OmsOrderService {</span>
+    @Autowired
+    private OmsOrderMapper orderMapper;
+    @Autowired
+    private OmsOrderDao orderDao;
+    @Autowired
+    private OmsOrderOperateHistoryDao orderOperateHistoryDao;
+    @Autowired
+    private OmsOrderOperateHistoryMapper orderOperateHistoryMapper;
+
+    @Override
+    public List&lt;OmsOrder&gt; list(OmsOrderQueryParam queryParam, Integer pageSize, Integer pageNum) {
+<span class="nc" id="L41">        PageHelper.startPage(pageNum, pageSize);</span>
+<span class="nc" id="L42">        return orderDao.getList(queryParam);</span>
+    }
+
+    @Override
+    public int delivery(List&lt;OmsOrderDeliveryParam&gt; deliveryParamList) {
+        //批量发货
+<span class="nc" id="L48">        int count = orderDao.delivery(deliveryParamList);</span>
+        //添加操作记录
+<span class="nc" id="L50">        List&lt;OmsOrderOperateHistory&gt; operateHistoryList = deliveryParamList.stream()</span>
+<span class="nc" id="L51">                .map(omsOrderDeliveryParam -&gt; {</span>
+<span class="nc" id="L52">                    OmsOrderOperateHistory history = new OmsOrderOperateHistory();</span>
+<span class="nc" id="L53">                    history.setOrderId(omsOrderDeliveryParam.getOrderId());</span>
+<span class="nc" id="L54">                    history.setCreateTime(new Date());</span>
+<span class="nc" id="L55">                    history.setOperateMan(&quot;后台管理员&quot;);</span>
+<span class="nc" id="L56">                    history.setOrderStatus(2);</span>
+<span class="nc" id="L57">                    history.setNote(&quot;完成发货&quot;);</span>
+<span class="nc" id="L58">                    return history;</span>
+<span class="nc" id="L59">                }).collect(Collectors.toList());</span>
+<span class="nc" id="L60">        orderOperateHistoryDao.insertList(operateHistoryList);</span>
+<span class="nc" id="L61">        return count;</span>
+    }
+
+    @Override
+    public int close(List&lt;Long&gt; ids, String note) {
+<span class="nc" id="L66">        OmsOrder record = new OmsOrder();</span>
+<span class="nc" id="L67">        record.setStatus(4);</span>
+<span class="nc" id="L68">        OmsOrderExample example = new OmsOrderExample();</span>
+<span class="nc" id="L69">        example.createCriteria().andDeleteStatusEqualTo(0).andIdIn(ids);</span>
+<span class="nc" id="L70">        int count = orderMapper.updateByExampleSelective(record, example);</span>
+<span class="nc" id="L71">        List&lt;OmsOrderOperateHistory&gt; historyList = ids.stream().map(orderId -&gt; {</span>
+<span class="nc" id="L72">            OmsOrderOperateHistory history = new OmsOrderOperateHistory();</span>
+<span class="nc" id="L73">            history.setOrderId(orderId);</span>
+<span class="nc" id="L74">            history.setCreateTime(new Date());</span>
+<span class="nc" id="L75">            history.setOperateMan(&quot;后台管理员&quot;);</span>
+<span class="nc" id="L76">            history.setOrderStatus(4);</span>
+<span class="nc" id="L77">            history.setNote(&quot;订单关闭:&quot;+note);</span>
+<span class="nc" id="L78">            return history;</span>
+<span class="nc" id="L79">        }).collect(Collectors.toList());</span>
+<span class="nc" id="L80">        orderOperateHistoryDao.insertList(historyList);</span>
+<span class="nc" id="L81">        return count;</span>
+    }
+
+    @Override
+    public int delete(List&lt;Long&gt; ids) {
+<span class="nc" id="L86">        OmsOrder record = new OmsOrder();</span>
+<span class="nc" id="L87">        record.setDeleteStatus(1);</span>
+<span class="nc" id="L88">        OmsOrderExample example = new OmsOrderExample();</span>
+<span class="nc" id="L89">        example.createCriteria().andDeleteStatusEqualTo(0).andIdIn(ids);</span>
+<span class="nc" id="L90">        return orderMapper.updateByExampleSelective(record, example);</span>
+    }
+
+    @Override
+    public OmsOrderDetail detail(Long id) {
+<span class="nc" id="L95">        return orderDao.getDetail(id);</span>
+    }
+
+    @Override
+    public int updateReceiverInfo(OmsReceiverInfoParam receiverInfoParam) {
+<span class="nc" id="L100">        OmsOrder order = new OmsOrder();</span>
+<span class="nc" id="L101">        order.setId(receiverInfoParam.getOrderId());</span>
+<span class="nc" id="L102">        order.setReceiverName(receiverInfoParam.getReceiverName());</span>
+<span class="nc" id="L103">        order.setReceiverPhone(receiverInfoParam.getReceiverPhone());</span>
+<span class="nc" id="L104">        order.setReceiverPostCode(receiverInfoParam.getReceiverPostCode());</span>
+<span class="nc" id="L105">        order.setReceiverDetailAddress(receiverInfoParam.getReceiverDetailAddress());</span>
+<span class="nc" id="L106">        order.setReceiverProvince(receiverInfoParam.getReceiverProvince());</span>
+<span class="nc" id="L107">        order.setReceiverCity(receiverInfoParam.getReceiverCity());</span>
+<span class="nc" id="L108">        order.setReceiverRegion(receiverInfoParam.getReceiverRegion());</span>
+<span class="nc" id="L109">        order.setModifyTime(new Date());</span>
+<span class="nc" id="L110">        int count = orderMapper.updateByPrimaryKeySelective(order);</span>
+        //插入操作记录
+<span class="nc" id="L112">        OmsOrderOperateHistory history = new OmsOrderOperateHistory();</span>
+<span class="nc" id="L113">        history.setOrderId(receiverInfoParam.getOrderId());</span>
+<span class="nc" id="L114">        history.setCreateTime(new Date());</span>
+<span class="nc" id="L115">        history.setOperateMan(&quot;后台管理员&quot;);</span>
+<span class="nc" id="L116">        history.setOrderStatus(receiverInfoParam.getStatus());</span>
+<span class="nc" id="L117">        history.setNote(&quot;修改收货人信息&quot;);</span>
+<span class="nc" id="L118">        orderOperateHistoryMapper.insert(history);</span>
+<span class="nc" id="L119">        return count;</span>
+    }
+
+    @Override
+    public int updateMoneyInfo(OmsMoneyInfoParam moneyInfoParam) {
+<span class="nc" id="L124">        OmsOrder order = new OmsOrder();</span>
+<span class="nc" id="L125">        order.setId(moneyInfoParam.getOrderId());</span>
+<span class="nc" id="L126">        order.setFreightAmount(moneyInfoParam.getFreightAmount());</span>
+<span class="nc" id="L127">        order.setDiscountAmount(moneyInfoParam.getDiscountAmount());</span>
+<span class="nc" id="L128">        order.setModifyTime(new Date());</span>
+<span class="nc" id="L129">        int count = orderMapper.updateByPrimaryKeySelective(order);</span>
+        //插入操作记录
+<span class="nc" id="L131">        OmsOrderOperateHistory history = new OmsOrderOperateHistory();</span>
+<span class="nc" id="L132">        history.setOrderId(moneyInfoParam.getOrderId());</span>
+<span class="nc" id="L133">        history.setCreateTime(new Date());</span>
+<span class="nc" id="L134">        history.setOperateMan(&quot;后台管理员&quot;);</span>
+<span class="nc" id="L135">        history.setOrderStatus(moneyInfoParam.getStatus());</span>
+<span class="nc" id="L136">        history.setNote(&quot;修改费用信息&quot;);</span>
+<span class="nc" id="L137">        orderOperateHistoryMapper.insert(history);</span>
+<span class="nc" id="L138">        return count;</span>
+    }
+
+    @Override
+    public int updateNote(Long id, String note, Integer status) {
+<span class="nc" id="L143">        OmsOrder order = new OmsOrder();</span>
+<span class="nc" id="L144">        order.setId(id);</span>
+<span class="nc" id="L145">        order.setNote(note);</span>
+<span class="nc" id="L146">        order.setModifyTime(new Date());</span>
+<span class="nc" id="L147">        int count = orderMapper.updateByPrimaryKeySelective(order);</span>
+<span class="nc" id="L148">        OmsOrderOperateHistory history = new OmsOrderOperateHistory();</span>
+<span class="nc" id="L149">        history.setOrderId(id);</span>
+<span class="nc" id="L150">        history.setCreateTime(new Date());</span>
+<span class="nc" id="L151">        history.setOperateMan(&quot;后台管理员&quot;);</span>
+<span class="nc" id="L152">        history.setOrderStatus(status);</span>
+<span class="nc" id="L153">        history.setNote(&quot;修改备注信息：&quot;+note);</span>
+<span class="nc" id="L154">        orderOperateHistoryMapper.insert(history);</span>
+<span class="nc" id="L155">        return count;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
