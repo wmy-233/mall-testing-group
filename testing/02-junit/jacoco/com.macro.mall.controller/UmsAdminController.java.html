@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="zh"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UmsAdminController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">mall-admin</a> &gt; <a href="index.source.html" class="el_package">com.macro.mall.controller</a> &gt; <span class="el_source">UmsAdminController.java</span></div><h1>UmsAdminController.java</h1><pre class="source lang-java linenums">package com.macro.mall.controller;
+
+
+import org.springframework.web.bind.annotation.RequestMethod;
+import cn.hutool.core.collection.CollUtil;
+import com.macro.mall.common.api.CommonPage;
+import com.macro.mall.common.api.CommonResult;
+import com.macro.mall.dto.UmsAdminLoginParam;
+import com.macro.mall.dto.UmsAdminParam;
+import com.macro.mall.dto.UpdateAdminPasswordParam;
+import com.macro.mall.model.UmsAdmin;
+import com.macro.mall.model.UmsRole;
+import com.macro.mall.service.UmsAdminService;
+import com.macro.mall.service.UmsRoleService;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Controller;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
+import jakarta.servlet.http.HttpServletRequest;
+import java.security.Principal;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+/**
+ * 后台用户管理Controller
+ * Created by macro on 2018/4/26.
+ */
+@Controller
+@Tag(name = &quot;UmsAdminController&quot;, description = &quot;后台用户管理&quot;)
+@RequestMapping(&quot;/admin&quot;)
+<span class="nc" id="L41">public class UmsAdminController {</span>
+    @Value(&quot;${jwt.tokenHeader}&quot;)
+    private String tokenHeader;
+    @Value(&quot;${jwt.tokenHead}&quot;)
+    private String tokenHead;
+    @Autowired
+    private UmsAdminService adminService;
+    @Autowired
+    private UmsRoleService roleService;
+
+    @Operation(summary = &quot;用户注册&quot;)
+    @RequestMapping(value = &quot;/register&quot;, method = RequestMethod.POST)
+    @ResponseBody
+    public CommonResult&lt;UmsAdmin&gt; register(@Validated @RequestBody UmsAdminParam umsAdminParam) {
+<span class="nc" id="L55">        UmsAdmin umsAdmin = adminService.register(umsAdminParam);</span>
+<span class="nc bnc" id="L56" title="All 2 branches missed.">        if (umsAdmin == null) {</span>
+<span class="nc" id="L57">            return CommonResult.failed();</span>
+        }
+<span class="nc" id="L59">        return CommonResult.success(umsAdmin);</span>
+    }
+
+    @Operation(summary = &quot;登录以后返回token&quot;)
+    @RequestMapping(value = &quot;/login&quot;, method = RequestMethod.POST)
+    @ResponseBody
+    public CommonResult login(@Validated @RequestBody UmsAdminLoginParam umsAdminLoginParam) {
+<span class="nc" id="L66">        String token = adminService.login(umsAdminLoginParam.getUsername(), umsAdminLoginParam.getPassword());</span>
+<span class="nc bnc" id="L67" title="All 2 branches missed.">        if (token == null) {</span>
+<span class="nc" id="L68">            return CommonResult.validateFailed(&quot;用户名或密码错误&quot;);</span>
+        }
+<span class="nc" id="L70">        Map&lt;String, String&gt; tokenMap = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L71">        tokenMap.put(&quot;token&quot;, token);</span>
+<span class="nc" id="L72">        tokenMap.put(&quot;tokenHead&quot;, tokenHead);</span>
+<span class="nc" id="L73">        return CommonResult.success(tokenMap);</span>
+    }
+
+    @Operation(summary = &quot;刷新token&quot;)
+    @RequestMapping(value = &quot;/refreshToken&quot;, method = RequestMethod.GET)
+    @ResponseBody
+    public CommonResult refreshToken(HttpServletRequest request) {
+<span class="nc" id="L80">        String token = request.getHeader(tokenHeader);</span>
+<span class="nc" id="L81">        String refreshToken = adminService.refreshToken(token);</span>
+<span class="nc bnc" id="L82" title="All 2 branches missed.">        if (refreshToken == null) {</span>
+<span class="nc" id="L83">            return CommonResult.failed(&quot;token已经过期！&quot;);</span>
+        }
+<span class="nc" id="L85">        Map&lt;String, String&gt; tokenMap = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L86">        tokenMap.put(&quot;token&quot;, refreshToken);</span>
+<span class="nc" id="L87">        tokenMap.put(&quot;tokenHead&quot;, tokenHead);</span>
+<span class="nc" id="L88">        return CommonResult.success(tokenMap);</span>
+    }
+
+    @Operation(summary = &quot;获取当前登录用户信息&quot;)
+    @RequestMapping(value = &quot;/info&quot;, method = RequestMethod.GET)
+    @ResponseBody
+    public CommonResult getAdminInfo(Principal principal) {
+<span class="nc bnc" id="L95" title="All 2 branches missed.">        if(principal==null){</span>
+<span class="nc" id="L96">            return CommonResult.unauthorized(null);</span>
+        }
+<span class="nc" id="L98">        String username = principal.getName();</span>
+<span class="nc" id="L99">        UmsAdmin umsAdmin = adminService.getAdminByUsername(username);</span>
+<span class="nc" id="L100">        Map&lt;String, Object&gt; data = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L101">        data.put(&quot;username&quot;, umsAdmin.getUsername());</span>
+<span class="nc" id="L102">        data.put(&quot;menus&quot;, roleService.getMenuList(umsAdmin.getId()));</span>
+<span class="nc" id="L103">        data.put(&quot;icon&quot;, umsAdmin.getIcon());</span>
+<span class="nc" id="L104">        List&lt;UmsRole&gt; roleList = adminService.getRoleList(umsAdmin.getId());</span>
+<span class="nc bnc" id="L105" title="All 2 branches missed.">        if(CollUtil.isNotEmpty(roleList)){</span>
+<span class="nc" id="L106">            List&lt;String&gt; roles = roleList.stream().map(UmsRole::getName).collect(Collectors.toList());</span>
+<span class="nc" id="L107">            data.put(&quot;roles&quot;,roles);</span>
+        }
+<span class="nc" id="L109">        return CommonResult.success(data);</span>
+    }
+
+    @Operation(summary = &quot;登出功能&quot;)
+    @RequestMapping(value = &quot;/logout&quot;, method = RequestMethod.POST)
+    @ResponseBody
+    public CommonResult logout(Principal principal) {
+<span class="nc" id="L116">        adminService.logout(principal.getName());</span>
+<span class="nc" id="L117">        return CommonResult.success(null);</span>
+    }
+
+    @Operation(summary = &quot;根据用户名或姓名分页获取用户列表&quot;)
+    @RequestMapping(value = &quot;/list&quot;, method = RequestMethod.GET)
+    @ResponseBody
+    public CommonResult&lt;CommonPage&lt;UmsAdmin&gt;&gt; list(@RequestParam(value = &quot;keyword&quot;, required = false) String keyword,
+                                                   @RequestParam(value = &quot;pageSize&quot;, defaultValue = &quot;5&quot;) Integer pageSize,
+                                                   @RequestParam(value = &quot;pageNum&quot;, defaultValue = &quot;1&quot;) Integer pageNum) {
+<span class="nc" id="L126">        List&lt;UmsAdmin&gt; adminList = adminService.list(keyword, pageSize, pageNum);</span>
+<span class="nc" id="L127">        return CommonResult.success(CommonPage.restPage(adminList));</span>
+    }
+
+    @Operation(summary = &quot;获取指定用户信息&quot;)
+    @RequestMapping(value = &quot;/{id}&quot;, method = RequestMethod.GET)
+    @ResponseBody
+    public CommonResult&lt;UmsAdmin&gt; getItem(@PathVariable Long id) {
+<span class="nc" id="L134">        UmsAdmin admin = adminService.getItem(id);</span>
+<span class="nc" id="L135">        return CommonResult.success(admin);</span>
+    }
+
+    @Operation(summary = &quot;修改指定用户信息&quot;)
+    @RequestMapping(value = &quot;/update/{id}&quot;, method = RequestMethod.POST)
+    @ResponseBody
+    public CommonResult update(@PathVariable Long id, @RequestBody UmsAdmin admin) {
+<span class="nc" id="L142">        int count = adminService.update(id, admin);</span>
+<span class="nc bnc" id="L143" title="All 2 branches missed.">        if (count &gt; 0) {</span>
+<span class="nc" id="L144">            return CommonResult.success(count);</span>
+        }
+<span class="nc" id="L146">        return CommonResult.failed();</span>
+    }
+
+    @Operation(summary = &quot;修改指定用户密码&quot;)
+    @RequestMapping(value = &quot;/updatePassword&quot;, method = RequestMethod.POST)
+    @ResponseBody
+    public CommonResult updatePassword(@Validated @RequestBody UpdateAdminPasswordParam updatePasswordParam) {
+<span class="nc" id="L153">        int status = adminService.updatePassword(updatePasswordParam);</span>
+<span class="nc bnc" id="L154" title="All 2 branches missed.">        if (status &gt; 0) {</span>
+<span class="nc" id="L155">            return CommonResult.success(status);</span>
+<span class="nc bnc" id="L156" title="All 2 branches missed.">        } else if (status == -1) {</span>
+<span class="nc" id="L157">            return CommonResult.failed(&quot;提交参数不合法&quot;);</span>
+<span class="nc bnc" id="L158" title="All 2 branches missed.">        } else if (status == -2) {</span>
+<span class="nc" id="L159">            return CommonResult.failed(&quot;找不到该用户&quot;);</span>
+<span class="nc bnc" id="L160" title="All 2 branches missed.">        } else if (status == -3) {</span>
+<span class="nc" id="L161">            return CommonResult.failed(&quot;旧密码错误&quot;);</span>
+        } else {
+<span class="nc" id="L163">            return CommonResult.failed();</span>
+        }
+    }
+
+    @Operation(summary = &quot;删除指定用户信息&quot;)
+    @RequestMapping(value = &quot;/delete/{id}&quot;, method = RequestMethod.POST)
+    @ResponseBody
+    public CommonResult delete(@PathVariable Long id) {
+<span class="nc" id="L171">        int count = adminService.delete(id);</span>
+<span class="nc bnc" id="L172" title="All 2 branches missed.">        if (count &gt; 0) {</span>
+<span class="nc" id="L173">            return CommonResult.success(count);</span>
+        }
+<span class="nc" id="L175">        return CommonResult.failed();</span>
+    }
+
+    @Operation(summary = &quot;修改帐号状态&quot;)
+    @RequestMapping(value = &quot;/updateStatus/{id}&quot;, method = RequestMethod.POST)
+    @ResponseBody
+    public CommonResult updateStatus(@PathVariable Long id,@RequestParam(value = &quot;status&quot;) Integer status) {
+<span class="nc" id="L182">        UmsAdmin umsAdmin = new UmsAdmin();</span>
+<span class="nc" id="L183">        umsAdmin.setStatus(status);</span>
+<span class="nc" id="L184">        int count = adminService.update(id,umsAdmin);</span>
+<span class="nc bnc" id="L185" title="All 2 branches missed.">        if (count &gt; 0) {</span>
+<span class="nc" id="L186">            return CommonResult.success(count);</span>
+        }
+<span class="nc" id="L188">        return CommonResult.failed();</span>
+    }
+
+    @Operation(summary = &quot;给用户分配角色&quot;)
+    @RequestMapping(value = &quot;/role/update&quot;, method = RequestMethod.POST)
+    @ResponseBody
+    public CommonResult updateRole(@RequestParam(&quot;adminId&quot;) Long adminId,
+                                   @RequestParam(&quot;roleIds&quot;) List&lt;Long&gt; roleIds) {
+<span class="nc" id="L196">        int count = adminService.updateRole(adminId, roleIds);</span>
+<span class="nc bnc" id="L197" title="All 2 branches missed.">        if (count &gt;= 0) {</span>
+<span class="nc" id="L198">            return CommonResult.success(count);</span>
+        }
+<span class="nc" id="L200">        return CommonResult.failed();</span>
+    }
+
+    @Operation(summary = &quot;获取指定用户的角色&quot;)
+    @RequestMapping(value = &quot;/role/{adminId}&quot;, method = RequestMethod.GET)
+    @ResponseBody
+    public CommonResult&lt;List&lt;UmsRole&gt;&gt; getRoleList(@PathVariable Long adminId) {
+<span class="nc" id="L207">        List&lt;UmsRole&gt; roleList = adminService.getRoleList(adminId);</span>
+<span class="nc" id="L208">        return CommonResult.success(roleList);</span>
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

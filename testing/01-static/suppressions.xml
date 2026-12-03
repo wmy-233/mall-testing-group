@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<!DOCTYPE suppressions PUBLIC
+        "-//Checkstyle//DTD SuppressionFilter Configuration 1.2//EN"
+        "https://checkstyle.org/dtds/suppressions_1_2.dtd">
+<!--
+    Checkstyle 抑制规则：
+    1. mall-mbg 由 MyBatis Generator 生成，不在扫描范围内；
+    2. 若后续把扫描范围扩大到其他模块，可通过文件路径追加抑制项。
+-->
+<suppressions>
+    <suppress checks=".*" files="[\\/]mall-mbg[\\/].*"/>
+    <suppress checks=".*" files="[\\/]model[\\/].*\.java"/>
+    <suppress checks=".*" files="[\\/]mapper[\\/].*\.java"/>
+</suppressions>

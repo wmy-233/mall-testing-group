@@ -1,0 +1,357 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="zh"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PmsProductServiceImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">mall-admin</a> &gt; <a href="index.source.html" class="el_package">com.macro.mall.service.impl</a> &gt; <span class="el_source">PmsProductServiceImpl.java</span></div><h1>PmsProductServiceImpl.java</h1><pre class="source lang-java linenums">package com.macro.mall.service.impl;
+
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
+import com.github.pagehelper.PageHelper;
+import com.macro.mall.dao.CmsPrefrenceAreaProductRelationDao;
+import com.macro.mall.dao.CmsSubjectProductRelationDao;
+import com.macro.mall.dao.PmsMemberPriceDao;
+import com.macro.mall.dao.PmsProductAttributeValueDao;
+import com.macro.mall.dao.PmsProductDao;
+import com.macro.mall.dao.PmsProductFullReductionDao;
+import com.macro.mall.dao.PmsProductLadderDao;
+import com.macro.mall.dao.PmsProductVertifyRecordDao;
+import com.macro.mall.dao.PmsSkuStockDao;
+import com.macro.mall.dto.PmsProductParam;
+import com.macro.mall.dto.PmsProductQueryParam;
+import com.macro.mall.dto.PmsProductResult;
+import com.macro.mall.mapper.CmsPrefrenceAreaProductRelationMapper;
+import com.macro.mall.mapper.CmsSubjectProductRelationMapper;
+import com.macro.mall.mapper.PmsMemberPriceMapper;
+import com.macro.mall.mapper.PmsProductAttributeValueMapper;
+import com.macro.mall.mapper.PmsProductFullReductionMapper;
+import com.macro.mall.mapper.PmsProductLadderMapper;
+import com.macro.mall.mapper.PmsProductMapper;
+import com.macro.mall.mapper.PmsSkuStockMapper;
+import com.macro.mall.model.CmsPrefrenceAreaProductRelationExample;
+import com.macro.mall.model.CmsSubjectProductRelationExample;
+import com.macro.mall.model.PmsMemberPriceExample;
+import com.macro.mall.model.PmsProduct;
+import com.macro.mall.model.PmsProductAttributeValueExample;
+import com.macro.mall.model.PmsProductExample;
+import com.macro.mall.model.PmsProductFullReductionExample;
+import com.macro.mall.model.PmsProductLadderExample;
+import com.macro.mall.model.PmsProductVertifyRecord;
+import com.macro.mall.model.PmsSkuStock;
+import com.macro.mall.model.PmsSkuStockExample;
+import com.macro.mall.service.PmsProductService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
+
+import java.lang.reflect.Method;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.stream.Collectors;
+
+/**
+ * 商品管理Service实现类
+ * Created by macro on 2018/4/26.
+ */
+@Service
+<span class="nc" id="L56">public class PmsProductServiceImpl implements PmsProductService {</span>
+<span class="nc" id="L57">    private static final Logger LOGGER = LoggerFactory.getLogger(PmsProductServiceImpl.class);</span>
+    @Autowired
+    private PmsProductMapper productMapper;
+    @Autowired
+    private PmsMemberPriceDao memberPriceDao;
+    @Autowired
+    private PmsMemberPriceMapper memberPriceMapper;
+    @Autowired
+    private PmsProductLadderDao productLadderDao;
+    @Autowired
+    private PmsProductLadderMapper productLadderMapper;
+    @Autowired
+    private PmsProductFullReductionDao productFullReductionDao;
+    @Autowired
+    private PmsProductFullReductionMapper productFullReductionMapper;
+    @Autowired
+    private PmsSkuStockDao skuStockDao;
+    @Autowired
+    private PmsSkuStockMapper skuStockMapper;
+    @Autowired
+    private PmsProductAttributeValueDao productAttributeValueDao;
+    @Autowired
+    private PmsProductAttributeValueMapper productAttributeValueMapper;
+    @Autowired
+    private CmsSubjectProductRelationDao subjectProductRelationDao;
+    @Autowired
+    private CmsSubjectProductRelationMapper subjectProductRelationMapper;
+    @Autowired
+    private CmsPrefrenceAreaProductRelationDao prefrenceAreaProductRelationDao;
+    @Autowired
+    private CmsPrefrenceAreaProductRelationMapper prefrenceAreaProductRelationMapper;
+    @Autowired
+    private PmsProductDao productDao;
+    @Autowired
+    private PmsProductVertifyRecordDao productVertifyRecordDao;
+
+    @Override
+    public int create(PmsProductParam productParam) {
+        int count;
+        //创建商品
+<span class="nc" id="L97">        PmsProduct product = productParam;</span>
+<span class="nc" id="L98">        product.setId(null);</span>
+<span class="nc" id="L99">        productMapper.insertSelective(product);</span>
+        //根据促销类型设置价格：会员价格、阶梯价格、满减价格
+<span class="nc" id="L101">        Long productId = product.getId();</span>
+        //会员价格
+<span class="nc" id="L103">        relateAndInsertList(memberPriceDao, productParam.getMemberPriceList(), productId);</span>
+        //阶梯价格
+<span class="nc" id="L105">        relateAndInsertList(productLadderDao, productParam.getProductLadderList(), productId);</span>
+        //满减价格
+<span class="nc" id="L107">        relateAndInsertList(productFullReductionDao, productParam.getProductFullReductionList(), productId);</span>
+        //处理sku的编码
+<span class="nc" id="L109">        handleSkuStockCode(productParam.getSkuStockList(),productId);</span>
+        //添加sku库存信息
+<span class="nc" id="L111">        relateAndInsertList(skuStockDao, productParam.getSkuStockList(), productId);</span>
+        //添加商品参数,添加自定义商品规格
+<span class="nc" id="L113">        relateAndInsertList(productAttributeValueDao, productParam.getProductAttributeValueList(), productId);</span>
+        //关联专题
+<span class="nc" id="L115">        relateAndInsertList(subjectProductRelationDao, productParam.getSubjectProductRelationList(), productId);</span>
+        //关联优选
+<span class="nc" id="L117">        relateAndInsertList(prefrenceAreaProductRelationDao, productParam.getPrefrenceAreaProductRelationList(), productId);</span>
+<span class="nc" id="L118">        count = 1;</span>
+<span class="nc" id="L119">        return count;</span>
+    }
+
+    private void handleSkuStockCode(List&lt;PmsSkuStock&gt; skuStockList, Long productId) {
+<span class="nc bnc" id="L123" title="All 2 branches missed.">        if (CollectionUtils.isEmpty(skuStockList)) {</span>
+<span class="nc" id="L124">            return;</span>
+        }
+<span class="nc bnc" id="L126" title="All 2 branches missed.">        for(int i=0;i&lt;skuStockList.size();i++){</span>
+<span class="nc" id="L127">            PmsSkuStock skuStock = skuStockList.get(i);</span>
+<span class="nc bnc" id="L128" title="All 2 branches missed.">            if(StrUtil.isEmpty(skuStock.getSkuCode())){</span>
+<span class="nc" id="L129">                SimpleDateFormat sdf = new SimpleDateFormat(&quot;yyyyMMdd&quot;);</span>
+<span class="nc" id="L130">                StringBuilder sb = new StringBuilder();</span>
+                //日期
+<span class="nc" id="L132">                sb.append(sdf.format(new Date()));</span>
+                //四位商品id
+<span class="nc" id="L134">                sb.append(String.format(&quot;%04d&quot;, productId));</span>
+                //三位索引id
+<span class="nc" id="L136">                sb.append(String.format(&quot;%03d&quot;, i+1));</span>
+<span class="nc" id="L137">                skuStock.setSkuCode(sb.toString());</span>
+            }
+        }
+<span class="nc" id="L140">    }</span>
+
+    @Override
+    public PmsProductResult getUpdateInfo(Long id) {
+<span class="nc" id="L144">        return productDao.getUpdateInfo(id);</span>
+    }
+
+    @Override
+    public int update(Long id, PmsProductParam productParam) {
+        int count;
+        //更新商品信息
+<span class="nc" id="L151">        PmsProduct product = productParam;</span>
+<span class="nc" id="L152">        product.setId(id);</span>
+<span class="nc" id="L153">        productMapper.updateByPrimaryKeySelective(product);</span>
+        //会员价格
+<span class="nc" id="L155">        PmsMemberPriceExample pmsMemberPriceExample = new PmsMemberPriceExample();</span>
+<span class="nc" id="L156">        pmsMemberPriceExample.createCriteria().andProductIdEqualTo(id);</span>
+<span class="nc" id="L157">        memberPriceMapper.deleteByExample(pmsMemberPriceExample);</span>
+<span class="nc" id="L158">        relateAndInsertList(memberPriceDao, productParam.getMemberPriceList(), id);</span>
+        //阶梯价格
+<span class="nc" id="L160">        PmsProductLadderExample ladderExample = new PmsProductLadderExample();</span>
+<span class="nc" id="L161">        ladderExample.createCriteria().andProductIdEqualTo(id);</span>
+<span class="nc" id="L162">        productLadderMapper.deleteByExample(ladderExample);</span>
+<span class="nc" id="L163">        relateAndInsertList(productLadderDao, productParam.getProductLadderList(), id);</span>
+        //满减价格
+<span class="nc" id="L165">        PmsProductFullReductionExample fullReductionExample = new PmsProductFullReductionExample();</span>
+<span class="nc" id="L166">        fullReductionExample.createCriteria().andProductIdEqualTo(id);</span>
+<span class="nc" id="L167">        productFullReductionMapper.deleteByExample(fullReductionExample);</span>
+<span class="nc" id="L168">        relateAndInsertList(productFullReductionDao, productParam.getProductFullReductionList(), id);</span>
+        //修改sku库存信息
+<span class="nc" id="L170">        handleUpdateSkuStockList(id, productParam);</span>
+        //修改商品参数,添加自定义商品规格
+<span class="nc" id="L172">        PmsProductAttributeValueExample productAttributeValueExample = new PmsProductAttributeValueExample();</span>
+<span class="nc" id="L173">        productAttributeValueExample.createCriteria().andProductIdEqualTo(id);</span>
+<span class="nc" id="L174">        productAttributeValueMapper.deleteByExample(productAttributeValueExample);</span>
+<span class="nc" id="L175">        relateAndInsertList(productAttributeValueDao, productParam.getProductAttributeValueList(), id);</span>
+        //关联专题
+<span class="nc" id="L177">        CmsSubjectProductRelationExample subjectProductRelationExample = new CmsSubjectProductRelationExample();</span>
+<span class="nc" id="L178">        subjectProductRelationExample.createCriteria().andProductIdEqualTo(id);</span>
+<span class="nc" id="L179">        subjectProductRelationMapper.deleteByExample(subjectProductRelationExample);</span>
+<span class="nc" id="L180">        relateAndInsertList(subjectProductRelationDao, productParam.getSubjectProductRelationList(), id);</span>
+        //关联优选
+<span class="nc" id="L182">        CmsPrefrenceAreaProductRelationExample prefrenceAreaExample = new CmsPrefrenceAreaProductRelationExample();</span>
+<span class="nc" id="L183">        prefrenceAreaExample.createCriteria().andProductIdEqualTo(id);</span>
+<span class="nc" id="L184">        prefrenceAreaProductRelationMapper.deleteByExample(prefrenceAreaExample);</span>
+<span class="nc" id="L185">        relateAndInsertList(prefrenceAreaProductRelationDao, productParam.getPrefrenceAreaProductRelationList(), id);</span>
+<span class="nc" id="L186">        count = 1;</span>
+<span class="nc" id="L187">        return count;</span>
+    }
+
+    private void handleUpdateSkuStockList(Long id, PmsProductParam productParam) {
+        //当前的sku信息
+<span class="nc" id="L192">        List&lt;PmsSkuStock&gt; currSkuList = productParam.getSkuStockList();</span>
+        //当前没有sku直接删除
+<span class="nc bnc" id="L194" title="All 2 branches missed.">        if(CollUtil.isEmpty(currSkuList)){</span>
+<span class="nc" id="L195">            PmsSkuStockExample skuStockExample = new PmsSkuStockExample();</span>
+<span class="nc" id="L196">            skuStockExample.createCriteria().andProductIdEqualTo(id);</span>
+<span class="nc" id="L197">            skuStockMapper.deleteByExample(skuStockExample);</span>
+<span class="nc" id="L198">            return;</span>
+        }
+        //获取初始sku信息
+<span class="nc" id="L201">        PmsSkuStockExample skuStockExample = new PmsSkuStockExample();</span>
+<span class="nc" id="L202">        skuStockExample.createCriteria().andProductIdEqualTo(id);</span>
+<span class="nc" id="L203">        List&lt;PmsSkuStock&gt; oriStuList = skuStockMapper.selectByExample(skuStockExample);</span>
+        //获取新增sku信息
+<span class="nc bnc" id="L205" title="All 2 branches missed.">        List&lt;PmsSkuStock&gt; insertSkuList = currSkuList.stream().filter(item-&gt;item.getId()==null).collect(Collectors.toList());</span>
+        //获取需要更新的sku信息
+<span class="nc bnc" id="L207" title="All 2 branches missed.">        List&lt;PmsSkuStock&gt; updateSkuList = currSkuList.stream().filter(item-&gt;item.getId()!=null).collect(Collectors.toList());</span>
+<span class="nc" id="L208">        List&lt;Long&gt; updateSkuIds = updateSkuList.stream().map(PmsSkuStock::getId).collect(Collectors.toList());</span>
+        //获取需要删除的sku信息
+<span class="nc bnc" id="L210" title="All 2 branches missed.">        List&lt;PmsSkuStock&gt; removeSkuList = oriStuList.stream().filter(item-&gt; !updateSkuIds.contains(item.getId())).collect(Collectors.toList());</span>
+<span class="nc" id="L211">        handleSkuStockCode(insertSkuList,id);</span>
+<span class="nc" id="L212">        handleSkuStockCode(updateSkuList,id);</span>
+        //新增sku
+<span class="nc bnc" id="L214" title="All 2 branches missed.">        if(CollUtil.isNotEmpty(insertSkuList)){</span>
+<span class="nc" id="L215">            relateAndInsertList(skuStockDao, insertSkuList, id);</span>
+        }
+        //删除sku
+<span class="nc bnc" id="L218" title="All 2 branches missed.">        if(CollUtil.isNotEmpty(removeSkuList)){</span>
+<span class="nc" id="L219">            List&lt;Long&gt; removeSkuIds = removeSkuList.stream().map(PmsSkuStock::getId).collect(Collectors.toList());</span>
+<span class="nc" id="L220">            PmsSkuStockExample removeExample = new PmsSkuStockExample();</span>
+<span class="nc" id="L221">            removeExample.createCriteria().andIdIn(removeSkuIds);</span>
+<span class="nc" id="L222">            skuStockMapper.deleteByExample(removeExample);</span>
+        }
+        //修改sku
+<span class="nc bnc" id="L225" title="All 2 branches missed.">        if(CollUtil.isNotEmpty(updateSkuList)){</span>
+<span class="nc bnc" id="L226" title="All 2 branches missed.">            for (PmsSkuStock pmsSkuStock : updateSkuList) {</span>
+<span class="nc" id="L227">                skuStockMapper.updateByPrimaryKeySelective(pmsSkuStock);</span>
+<span class="nc" id="L228">            }</span>
+        }
+
+<span class="nc" id="L231">    }</span>
+
+    @Override
+    public List&lt;PmsProduct&gt; list(PmsProductQueryParam productQueryParam, Integer pageSize, Integer pageNum) {
+<span class="nc" id="L235">        PageHelper.startPage(pageNum, pageSize);</span>
+<span class="nc" id="L236">        PmsProductExample productExample = new PmsProductExample();</span>
+<span class="nc" id="L237">        PmsProductExample.Criteria criteria = productExample.createCriteria();</span>
+<span class="nc" id="L238">        criteria.andDeleteStatusEqualTo(0);</span>
+<span class="nc bnc" id="L239" title="All 2 branches missed.">        if (productQueryParam.getPublishStatus() != null) {</span>
+<span class="nc" id="L240">            criteria.andPublishStatusEqualTo(productQueryParam.getPublishStatus());</span>
+        }
+<span class="nc bnc" id="L242" title="All 2 branches missed.">        if (productQueryParam.getVerifyStatus() != null) {</span>
+<span class="nc" id="L243">            criteria.andVerifyStatusEqualTo(productQueryParam.getVerifyStatus());</span>
+        }
+<span class="nc bnc" id="L245" title="All 2 branches missed.">        if (!StrUtil.isEmpty(productQueryParam.getKeyword())) {</span>
+<span class="nc" id="L246">            criteria.andNameLike(&quot;%&quot; + productQueryParam.getKeyword() + &quot;%&quot;);</span>
+        }
+<span class="nc bnc" id="L248" title="All 2 branches missed.">        if (!StrUtil.isEmpty(productQueryParam.getProductSn())) {</span>
+<span class="nc" id="L249">            criteria.andProductSnEqualTo(productQueryParam.getProductSn());</span>
+        }
+<span class="nc bnc" id="L251" title="All 2 branches missed.">        if (productQueryParam.getBrandId() != null) {</span>
+<span class="nc" id="L252">            criteria.andBrandIdEqualTo(productQueryParam.getBrandId());</span>
+        }
+<span class="nc bnc" id="L254" title="All 2 branches missed.">        if (productQueryParam.getProductCategoryId() != null) {</span>
+<span class="nc" id="L255">            criteria.andProductCategoryIdEqualTo(productQueryParam.getProductCategoryId());</span>
+        }
+<span class="nc" id="L257">        return productMapper.selectByExample(productExample);</span>
+    }
+
+    @Override
+    public int updateVerifyStatus(List&lt;Long&gt; ids, Integer verifyStatus, String detail) {
+<span class="nc" id="L262">        PmsProduct product = new PmsProduct();</span>
+<span class="nc" id="L263">        product.setVerifyStatus(verifyStatus);</span>
+<span class="nc" id="L264">        PmsProductExample example = new PmsProductExample();</span>
+<span class="nc" id="L265">        example.createCriteria().andIdIn(ids);</span>
+<span class="nc" id="L266">        List&lt;PmsProductVertifyRecord&gt; list = new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L267">        int count = productMapper.updateByExampleSelective(product, example);</span>
+        //修改完审核状态后插入审核记录
+<span class="nc bnc" id="L269" title="All 2 branches missed.">        for (Long id : ids) {</span>
+<span class="nc" id="L270">            PmsProductVertifyRecord record = new PmsProductVertifyRecord();</span>
+<span class="nc" id="L271">            record.setProductId(id);</span>
+<span class="nc" id="L272">            record.setCreateTime(new Date());</span>
+<span class="nc" id="L273">            record.setDetail(detail);</span>
+<span class="nc" id="L274">            record.setStatus(verifyStatus);</span>
+<span class="nc" id="L275">            record.setVertifyMan(&quot;test&quot;);</span>
+<span class="nc" id="L276">            list.add(record);</span>
+<span class="nc" id="L277">        }</span>
+<span class="nc" id="L278">        productVertifyRecordDao.insertList(list);</span>
+<span class="nc" id="L279">        return count;</span>
+    }
+
+    @Override
+    public int updatePublishStatus(List&lt;Long&gt; ids, Integer publishStatus) {
+<span class="nc" id="L284">        PmsProduct record = new PmsProduct();</span>
+<span class="nc" id="L285">        record.setPublishStatus(publishStatus);</span>
+<span class="nc" id="L286">        PmsProductExample example = new PmsProductExample();</span>
+<span class="nc" id="L287">        example.createCriteria().andIdIn(ids);</span>
+<span class="nc" id="L288">        return productMapper.updateByExampleSelective(record, example);</span>
+    }
+
+    @Override
+    public int updateRecommendStatus(List&lt;Long&gt; ids, Integer recommendStatus) {
+<span class="nc" id="L293">        PmsProduct record = new PmsProduct();</span>
+<span class="nc" id="L294">        record.setRecommandStatus(recommendStatus);</span>
+<span class="nc" id="L295">        PmsProductExample example = new PmsProductExample();</span>
+<span class="nc" id="L296">        example.createCriteria().andIdIn(ids);</span>
+<span class="nc" id="L297">        return productMapper.updateByExampleSelective(record, example);</span>
+    }
+
+    @Override
+    public int updateNewStatus(List&lt;Long&gt; ids, Integer newStatus) {
+<span class="nc" id="L302">        PmsProduct record = new PmsProduct();</span>
+<span class="nc" id="L303">        record.setNewStatus(newStatus);</span>
+<span class="nc" id="L304">        PmsProductExample example = new PmsProductExample();</span>
+<span class="nc" id="L305">        example.createCriteria().andIdIn(ids);</span>
+<span class="nc" id="L306">        return productMapper.updateByExampleSelective(record, example);</span>
+    }
+
+    @Override
+    public int updateDeleteStatus(List&lt;Long&gt; ids, Integer deleteStatus) {
+<span class="nc" id="L311">        PmsProduct record = new PmsProduct();</span>
+<span class="nc" id="L312">        record.setDeleteStatus(deleteStatus);</span>
+<span class="nc" id="L313">        PmsProductExample example = new PmsProductExample();</span>
+<span class="nc" id="L314">        example.createCriteria().andIdIn(ids);</span>
+<span class="nc" id="L315">        return productMapper.updateByExampleSelective(record, example);</span>
+    }
+
+    @Override
+    public List&lt;PmsProduct&gt; list(String keyword) {
+<span class="nc" id="L320">        PmsProductExample productExample = new PmsProductExample();</span>
+<span class="nc" id="L321">        PmsProductExample.Criteria criteria = productExample.createCriteria();</span>
+<span class="nc" id="L322">        criteria.andDeleteStatusEqualTo(0);</span>
+<span class="nc bnc" id="L323" title="All 2 branches missed.">        if(!StrUtil.isEmpty(keyword)){</span>
+<span class="nc" id="L324">            criteria.andNameLike(&quot;%&quot; + keyword + &quot;%&quot;);</span>
+<span class="nc" id="L325">            productExample.or().andDeleteStatusEqualTo(0).andProductSnLike(&quot;%&quot; + keyword + &quot;%&quot;);</span>
+        }
+<span class="nc" id="L327">        return productMapper.selectByExample(productExample);</span>
+    }
+
+    /**
+     * 建立和插入关系表操作
+     *
+     * @param dao       可以操作的dao
+     * @param dataList  要插入的数据
+     * @param productId 建立关系的id
+     */
+    private void relateAndInsertList(Object dao, List dataList, Long productId) {
+        try {
+<span class="nc bnc" id="L339" title="All 2 branches missed.">            if (CollectionUtils.isEmpty(dataList)) {</span>
+<span class="nc" id="L340">                return;</span>
+            }
+<span class="nc bnc" id="L342" title="All 2 branches missed.">            for (Object item : dataList) {</span>
+<span class="nc" id="L343">                Method setId = item.getClass().getMethod(&quot;setId&quot;, Long.class);</span>
+<span class="nc" id="L344">                setId.invoke(item, (Long) null);</span>
+<span class="nc" id="L345">                Method setProductId = item.getClass().getMethod(&quot;setProductId&quot;, Long.class);</span>
+<span class="nc" id="L346">                setProductId.invoke(item, productId);</span>
+<span class="nc" id="L347">            }</span>
+<span class="nc" id="L348">            Method insertList = dao.getClass().getMethod(&quot;insertList&quot;, List.class);</span>
+<span class="nc" id="L349">            insertList.invoke(dao, dataList);</span>
+<span class="nc" id="L350">        } catch (Exception e) {</span>
+<span class="nc" id="L351">            LOGGER.warn(&quot;创建产品出错:{}&quot;, e.getMessage());</span>
+<span class="nc" id="L352">            throw new RuntimeException(e.getMessage());</span>
+<span class="nc" id="L353">        }</span>
+<span class="nc" id="L354">    }</span>
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

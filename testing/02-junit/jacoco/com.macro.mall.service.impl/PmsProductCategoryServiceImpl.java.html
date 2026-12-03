@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="zh"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PmsProductCategoryServiceImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">mall-admin</a> &gt; <a href="index.source.html" class="el_package">com.macro.mall.service.impl</a> &gt; <span class="el_source">PmsProductCategoryServiceImpl.java</span></div><h1>PmsProductCategoryServiceImpl.java</h1><pre class="source lang-java linenums">package com.macro.mall.service.impl;
+
+import com.github.pagehelper.PageHelper;
+import com.macro.mall.dao.PmsProductCategoryAttributeRelationDao;
+import com.macro.mall.dao.PmsProductCategoryDao;
+import com.macro.mall.dto.PmsProductCategoryParam;
+import com.macro.mall.dto.PmsProductCategoryWithChildrenItem;
+import com.macro.mall.mapper.PmsProductCategoryAttributeRelationMapper;
+import com.macro.mall.mapper.PmsProductCategoryMapper;
+import com.macro.mall.mapper.PmsProductMapper;
+import com.macro.mall.model.PmsProduct;
+import com.macro.mall.model.PmsProductCategory;
+import com.macro.mall.model.PmsProductCategoryAttributeRelation;
+import com.macro.mall.model.PmsProductCategoryAttributeRelationExample;
+import com.macro.mall.model.PmsProductCategoryExample;
+import com.macro.mall.model.PmsProductExample;
+import com.macro.mall.service.PmsProductCategoryService;
+import cn.hutool.core.collection.CollUtil;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * 商品分类管理Service实现类
+ * Created by macro on 2018/4/26.
+ */
+@Service
+<span class="nc" id="L31">public class PmsProductCategoryServiceImpl implements PmsProductCategoryService {</span>
+    @Autowired
+    private PmsProductCategoryMapper productCategoryMapper;
+    @Autowired
+    private PmsProductMapper productMapper;
+    @Autowired
+    private PmsProductCategoryAttributeRelationDao productCategoryAttributeRelationDao;
+    @Autowired
+    private PmsProductCategoryAttributeRelationMapper productCategoryAttributeRelationMapper;
+    @Autowired
+    private PmsProductCategoryDao productCategoryDao;
+    @Override
+    public int create(PmsProductCategoryParam pmsProductCategoryParam) {
+<span class="nc" id="L44">        PmsProductCategory productCategory = new PmsProductCategory();</span>
+<span class="nc" id="L45">        productCategory.setProductCount(0);</span>
+<span class="nc" id="L46">        BeanUtils.copyProperties(pmsProductCategoryParam, productCategory);</span>
+        //没有父分类时为一级分类
+<span class="nc" id="L48">        setCategoryLevel(productCategory);</span>
+<span class="nc" id="L49">        int count = productCategoryMapper.insertSelective(productCategory);</span>
+        //创建筛选属性关联
+<span class="nc" id="L51">        List&lt;Long&gt; productAttributeIdList = pmsProductCategoryParam.getProductAttributeIdList();</span>
+<span class="nc bnc" id="L52" title="All 2 branches missed.">        if(!CollUtil.isEmpty(productAttributeIdList)){</span>
+<span class="nc" id="L53">            insertRelationList(productCategory.getId(), productAttributeIdList);</span>
+        }
+<span class="nc" id="L55">        return count;</span>
+    }
+
+    /**
+     * 批量插入商品分类与筛选属性关系表
+     * @param productCategoryId 商品分类id
+     * @param productAttributeIdList 相关商品筛选属性id集合
+     */
+    private void insertRelationList(Long productCategoryId, List&lt;Long&gt; productAttributeIdList) {
+<span class="nc" id="L64">        List&lt;PmsProductCategoryAttributeRelation&gt; relationList = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L65" title="All 2 branches missed.">        for (Long productAttrId : productAttributeIdList) {</span>
+<span class="nc" id="L66">            PmsProductCategoryAttributeRelation relation = new PmsProductCategoryAttributeRelation();</span>
+<span class="nc" id="L67">            relation.setProductAttributeId(productAttrId);</span>
+<span class="nc" id="L68">            relation.setProductCategoryId(productCategoryId);</span>
+<span class="nc" id="L69">            relationList.add(relation);</span>
+<span class="nc" id="L70">        }</span>
+<span class="nc" id="L71">        productCategoryAttributeRelationDao.insertList(relationList);</span>
+<span class="nc" id="L72">    }</span>
+
+    @Override
+    public int update(Long id, PmsProductCategoryParam pmsProductCategoryParam) {
+<span class="nc" id="L76">        PmsProductCategory productCategory = new PmsProductCategory();</span>
+<span class="nc" id="L77">        productCategory.setId(id);</span>
+<span class="nc" id="L78">        BeanUtils.copyProperties(pmsProductCategoryParam, productCategory);</span>
+<span class="nc" id="L79">        setCategoryLevel(productCategory);</span>
+        //更新商品分类时要更新商品中的名称
+<span class="nc" id="L81">        PmsProduct product = new PmsProduct();</span>
+<span class="nc" id="L82">        product.setProductCategoryName(productCategory.getName());</span>
+<span class="nc" id="L83">        PmsProductExample example = new PmsProductExample();</span>
+<span class="nc" id="L84">        example.createCriteria().andProductCategoryIdEqualTo(id);</span>
+<span class="nc" id="L85">        productMapper.updateByExampleSelective(product,example);</span>
+        //同时更新筛选属性的信息
+<span class="nc bnc" id="L87" title="All 2 branches missed.">        if(!CollUtil.isEmpty(pmsProductCategoryParam.getProductAttributeIdList())){</span>
+<span class="nc" id="L88">            PmsProductCategoryAttributeRelationExample relationExample = new PmsProductCategoryAttributeRelationExample();</span>
+<span class="nc" id="L89">            relationExample.createCriteria().andProductCategoryIdEqualTo(id);</span>
+<span class="nc" id="L90">            productCategoryAttributeRelationMapper.deleteByExample(relationExample);</span>
+<span class="nc" id="L91">            insertRelationList(id,pmsProductCategoryParam.getProductAttributeIdList());</span>
+<span class="nc" id="L92">        }else{</span>
+<span class="nc" id="L93">            PmsProductCategoryAttributeRelationExample relationExample = new PmsProductCategoryAttributeRelationExample();</span>
+<span class="nc" id="L94">            relationExample.createCriteria().andProductCategoryIdEqualTo(id);</span>
+<span class="nc" id="L95">            productCategoryAttributeRelationMapper.deleteByExample(relationExample);</span>
+        }
+<span class="nc" id="L97">        return productCategoryMapper.updateByPrimaryKeySelective(productCategory);</span>
+    }
+
+    @Override
+    public List&lt;PmsProductCategory&gt; getList(Long parentId, Integer pageSize, Integer pageNum) {
+<span class="nc" id="L102">        PageHelper.startPage(pageNum, pageSize);</span>
+<span class="nc" id="L103">        PmsProductCategoryExample example = new PmsProductCategoryExample();</span>
+<span class="nc" id="L104">        example.setOrderByClause(&quot;sort desc&quot;);</span>
+<span class="nc" id="L105">        example.createCriteria().andParentIdEqualTo(parentId);</span>
+<span class="nc" id="L106">        return productCategoryMapper.selectByExample(example);</span>
+    }
+
+    @Override
+    public int delete(Long id) {
+<span class="nc" id="L111">        return productCategoryMapper.deleteByPrimaryKey(id);</span>
+    }
+
+    @Override
+    public PmsProductCategory getItem(Long id) {
+<span class="nc" id="L116">        return productCategoryMapper.selectByPrimaryKey(id);</span>
+    }
+
+    @Override
+    public int updateNavStatus(List&lt;Long&gt; ids, Integer navStatus) {
+<span class="nc" id="L121">        PmsProductCategory productCategory = new PmsProductCategory();</span>
+<span class="nc" id="L122">        productCategory.setNavStatus(navStatus);</span>
+<span class="nc" id="L123">        PmsProductCategoryExample example = new PmsProductCategoryExample();</span>
+<span class="nc" id="L124">        example.createCriteria().andIdIn(ids);</span>
+<span class="nc" id="L125">        return productCategoryMapper.updateByExampleSelective(productCategory, example);</span>
+    }
+
+    @Override
+    public int updateShowStatus(List&lt;Long&gt; ids, Integer showStatus) {
+<span class="nc" id="L130">        PmsProductCategory productCategory = new PmsProductCategory();</span>
+<span class="nc" id="L131">        productCategory.setShowStatus(showStatus);</span>
+<span class="nc" id="L132">        PmsProductCategoryExample example = new PmsProductCategoryExample();</span>
+<span class="nc" id="L133">        example.createCriteria().andIdIn(ids);</span>
+<span class="nc" id="L134">        return productCategoryMapper.updateByExampleSelective(productCategory, example);</span>
+    }
+
+    @Override
+    public List&lt;PmsProductCategoryWithChildrenItem&gt; listWithChildren() {
+<span class="nc" id="L139">        return productCategoryDao.listWithChildren();</span>
+    }
+
+    /**
+     * 根据分类的parentId设置分类的level
+     */
+    private void setCategoryLevel(PmsProductCategory productCategory) {
+        //没有父分类时为一级分类
+<span class="nc bnc" id="L147" title="All 2 branches missed.">        if (productCategory.getParentId() == 0) {</span>
+<span class="nc" id="L148">            productCategory.setLevel(0);</span>
+        } else {
+            //有父分类时选择根据父分类level设置
+<span class="nc" id="L151">            PmsProductCategory parentCategory = productCategoryMapper.selectByPrimaryKey(productCategory.getParentId());</span>
+<span class="nc bnc" id="L152" title="All 2 branches missed.">            if (parentCategory != null) {</span>
+<span class="nc" id="L153">                productCategory.setLevel(parentCategory.getLevel() + 1);</span>
+            } else {
+<span class="nc" id="L155">                productCategory.setLevel(0);</span>
+            }
+        }
+<span class="nc" id="L158">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

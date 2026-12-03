@@ -1,6 +1,7 @@
 package com.macro.mall.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -8,6 +9,7 @@ import lombok.Setter;
  * 查询单个商品修改后返回的结果
  * Created by macro on 2018/4/26.
  */
+@EqualsAndHashCode(callSuper = true)
 public class PmsProductResult extends PmsProductParam {
     @Getter
     @Setter

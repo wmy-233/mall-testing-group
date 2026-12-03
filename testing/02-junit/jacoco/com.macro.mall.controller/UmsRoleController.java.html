@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="zh"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UmsRoleController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">mall-admin</a> &gt; <a href="index.source.html" class="el_package">com.macro.mall.controller</a> &gt; <span class="el_source">UmsRoleController.java</span></div><h1>UmsRoleController.java</h1><pre class="source lang-java linenums">package com.macro.mall.controller;
+
+
+import org.springframework.web.bind.annotation.RequestMethod;
+import com.macro.mall.common.api.CommonPage;
+import com.macro.mall.common.api.CommonResult;
+import com.macro.mall.model.UmsMenu;
+import com.macro.mall.model.UmsResource;
+import com.macro.mall.model.UmsRole;
+import com.macro.mall.service.UmsRoleService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
+import java.util.List;
+
+/**
+ * 后台用户角色管理Controller
+ * Created by macro on 2018/9/30.
+ */
+@Controller
+@Tag(name = &quot;UmsRoleController&quot;, description = &quot;后台用户角色管理&quot;)
+@RequestMapping(&quot;/role&quot;)
+<span class="nc" id="L29">public class UmsRoleController {</span>
+    @Autowired
+    private UmsRoleService roleService;
+
+    @Operation(summary = &quot;添加角色&quot;)
+    @RequestMapping(value = &quot;/create&quot;, method = RequestMethod.POST)
+    @ResponseBody
+    public CommonResult create(@RequestBody UmsRole role) {
+<span class="nc" id="L37">        int count = roleService.create(role);</span>
+<span class="nc bnc" id="L38" title="All 2 branches missed.">        if (count &gt; 0) {</span>
+<span class="nc" id="L39">            return CommonResult.success(count);</span>
+        }
+<span class="nc" id="L41">        return CommonResult.failed();</span>
+    }
+
+    @Operation(summary = &quot;修改角色&quot;)
+    @RequestMapping(value = &quot;/update/{id}&quot;, method = RequestMethod.POST)
+    @ResponseBody
+    public CommonResult update(@PathVariable Long id, @RequestBody UmsRole role) {
+<span class="nc" id="L48">        int count = roleService.update(id, role);</span>
+<span class="nc bnc" id="L49" title="All 2 branches missed.">        if (count &gt; 0) {</span>
+<span class="nc" id="L50">            return CommonResult.success(count);</span>
+        }
+<span class="nc" id="L52">        return CommonResult.failed();</span>
+    }
+
+    @Operation(summary = &quot;批量删除角色&quot;)
+    @RequestMapping(value = &quot;/delete&quot;, method = RequestMethod.POST)
+    @ResponseBody
+    public CommonResult delete(@RequestParam(&quot;ids&quot;) List&lt;Long&gt; ids) {
+<span class="nc" id="L59">        int count = roleService.delete(ids);</span>
+<span class="nc bnc" id="L60" title="All 2 branches missed.">        if (count &gt; 0) {</span>
+<span class="nc" id="L61">            return CommonResult.success(count);</span>
+        }
+<span class="nc" id="L63">        return CommonResult.failed();</span>
+    }
+
+    @Operation(summary = &quot;获取所有角色&quot;)
+    @RequestMapping(value = &quot;/listAll&quot;, method = RequestMethod.GET)
+    @ResponseBody
+    public CommonResult&lt;List&lt;UmsRole&gt;&gt; listAll() {
+<span class="nc" id="L70">        List&lt;UmsRole&gt; roleList = roleService.list();</span>
+<span class="nc" id="L71">        return CommonResult.success(roleList);</span>
+    }
+
+    @Operation(summary = &quot;根据角色名称分页获取角色列表&quot;)
+    @RequestMapping(value = &quot;/list&quot;, method = RequestMethod.GET)
+    @ResponseBody
+    public CommonResult&lt;CommonPage&lt;UmsRole&gt;&gt; list(@RequestParam(value = &quot;keyword&quot;, required = false) String keyword,
+                                                  @RequestParam(value = &quot;pageSize&quot;, defaultValue = &quot;5&quot;) Integer pageSize,
+                                                  @RequestParam(value = &quot;pageNum&quot;, defaultValue = &quot;1&quot;) Integer pageNum) {
+<span class="nc" id="L80">        List&lt;UmsRole&gt; roleList = roleService.list(keyword, pageSize, pageNum);</span>
+<span class="nc" id="L81">        return CommonResult.success(CommonPage.restPage(roleList));</span>
+    }
+
+    @Operation(summary = &quot;修改角色状态&quot;)
+    @RequestMapping(value = &quot;/updateStatus/{id}&quot;, method = RequestMethod.POST)
+    @ResponseBody
+    public CommonResult updateStatus(@PathVariable Long id, @RequestParam(value = &quot;status&quot;) Integer status) {
+<span class="nc" id="L88">        UmsRole umsRole = new UmsRole();</span>
+<span class="nc" id="L89">        umsRole.setStatus(status);</span>
+<span class="nc" id="L90">        int count = roleService.update(id, umsRole);</span>
+<span class="nc bnc" id="L91" title="All 2 branches missed.">        if (count &gt; 0) {</span>
+<span class="nc" id="L92">            return CommonResult.success(count);</span>
+        }
+<span class="nc" id="L94">        return CommonResult.failed();</span>
+    }
+
+    @Operation(summary = &quot;获取角色相关菜单&quot;)
+    @RequestMapping(value = &quot;/listMenu/{roleId}&quot;, method = RequestMethod.GET)
+    @ResponseBody
+    public CommonResult&lt;List&lt;UmsMenu&gt;&gt; listMenu(@PathVariable Long roleId) {
+<span class="nc" id="L101">        List&lt;UmsMenu&gt; roleList = roleService.listMenu(roleId);</span>
+<span class="nc" id="L102">        return CommonResult.success(roleList);</span>
+    }
+
+    @Operation(summary = &quot;获取角色相关资源&quot;)
+    @RequestMapping(value = &quot;/listResource/{roleId}&quot;, method = RequestMethod.GET)
+    @ResponseBody
+    public CommonResult&lt;List&lt;UmsResource&gt;&gt; listResource(@PathVariable Long roleId) {
+<span class="nc" id="L109">        List&lt;UmsResource&gt; roleList = roleService.listResource(roleId);</span>
+<span class="nc" id="L110">        return CommonResult.success(roleList);</span>
+    }
+
+    @Operation(summary = &quot;给角色分配菜单&quot;)
+    @RequestMapping(value = &quot;/allocMenu&quot;, method = RequestMethod.POST)
+    @ResponseBody
+    public CommonResult allocMenu(@RequestParam Long roleId, @RequestParam List&lt;Long&gt; menuIds) {
+<span class="nc" id="L117">        int count = roleService.allocMenu(roleId, menuIds);</span>
+<span class="nc" id="L118">        return CommonResult.success(count);</span>
+    }
+
+    @Operation(summary = &quot;给角色分配资源&quot;)
+    @RequestMapping(value = &quot;/allocResource&quot;, method = RequestMethod.POST)
+    @ResponseBody
+    public CommonResult allocResource(@RequestParam Long roleId, @RequestParam List&lt;Long&gt; resourceIds) {
+<span class="nc" id="L125">        int count = roleService.allocResource(roleId, resourceIds);</span>
+<span class="nc" id="L126">        return CommonResult.success(count);</span>
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

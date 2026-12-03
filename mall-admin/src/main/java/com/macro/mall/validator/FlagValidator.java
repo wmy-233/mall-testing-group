@@ -2,8 +2,11 @@ package com.macro.mall.validator;
 
 import jakarta.validation.Constraint;
 import jakarta.validation.Payload;
-import java.lang.annotation.*;
-
+import java.lang.annotation.Documented;
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
 /**
  * 用于验证状态是否在指定范围内的注解
  * Created by macro on 2018/4/26.

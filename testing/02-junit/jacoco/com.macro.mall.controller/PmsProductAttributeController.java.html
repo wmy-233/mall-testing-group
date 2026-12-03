@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="zh"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PmsProductAttributeController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">mall-admin</a> &gt; <a href="index.source.html" class="el_package">com.macro.mall.controller</a> &gt; <span class="el_source">PmsProductAttributeController.java</span></div><h1>PmsProductAttributeController.java</h1><pre class="source lang-java linenums">package com.macro.mall.controller;
+
+
+import org.springframework.web.bind.annotation.RequestMethod;
+import com.macro.mall.common.api.CommonPage;
+import com.macro.mall.common.api.CommonResult;
+import com.macro.mall.dto.PmsProductAttributeParam;
+import com.macro.mall.dto.ProductAttrInfo;
+import com.macro.mall.model.PmsProductAttribute;
+import com.macro.mall.service.PmsProductAttributeService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.Parameters;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
+import java.util.List;
+
+/**
+ * 商品属性管理Controller
+ * Created by macro on 2018/4/26.
+ */
+@Controller
+@Tag(name = &quot;PmsProductAttributeController&quot;, description = &quot;商品属性管理&quot;)
+@RequestMapping(&quot;/productAttribute&quot;)
+<span class="nc" id="L33">public class PmsProductAttributeController {</span>
+    @Autowired
+    private PmsProductAttributeService productAttributeService;
+
+    @Operation(summary = &quot;根据分类查询属性列表或参数列表&quot;)
+    @Parameters({@Parameter(name = &quot;type&quot;, description = &quot;0表示属性，1表示参数&quot;, required = true,in = ParameterIn.QUERY, schema = @Schema(type = &quot;integer&quot;))})
+    @RequestMapping(value = &quot;/list/{cid}&quot;, method = RequestMethod.GET)
+    @ResponseBody
+    public CommonResult&lt;CommonPage&lt;PmsProductAttribute&gt;&gt; getList(@PathVariable Long cid,
+                                                                 @RequestParam(value = &quot;type&quot;) Integer type,
+                                                                 @RequestParam(value = &quot;pageSize&quot;, defaultValue = &quot;5&quot;) Integer pageSize,
+                                                                 @RequestParam(value = &quot;pageNum&quot;, defaultValue = &quot;1&quot;) Integer pageNum) {
+<span class="nc" id="L45">        List&lt;PmsProductAttribute&gt; productAttributeList = productAttributeService.getList(cid, type, pageSize, pageNum);</span>
+<span class="nc" id="L46">        return CommonResult.success(CommonPage.restPage(productAttributeList));</span>
+    }
+
+    @Operation(summary = &quot;添加商品属性信息&quot;)
+    @RequestMapping(value = &quot;/create&quot;, method = RequestMethod.POST)
+    @ResponseBody
+    public CommonResult create(@RequestBody PmsProductAttributeParam productAttributeParam) {
+<span class="nc" id="L53">        int count = productAttributeService.create(productAttributeParam);</span>
+<span class="nc bnc" id="L54" title="All 2 branches missed.">        if (count &gt; 0) {</span>
+<span class="nc" id="L55">            return CommonResult.success(count);</span>
+        } else {
+<span class="nc" id="L57">            return CommonResult.failed();</span>
+        }
+    }
+
+    @Operation(summary = &quot;修改商品属性信息&quot;)
+    @RequestMapping(value = &quot;/update/{id}&quot;, method = RequestMethod.POST)
+    @ResponseBody
+    public CommonResult update(@PathVariable Long id, @RequestBody PmsProductAttributeParam productAttributeParam) {
+<span class="nc" id="L65">        int count = productAttributeService.update(id, productAttributeParam);</span>
+<span class="nc bnc" id="L66" title="All 2 branches missed.">        if (count &gt; 0) {</span>
+<span class="nc" id="L67">            return CommonResult.success(count);</span>
+        } else {
+<span class="nc" id="L69">            return CommonResult.failed();</span>
+        }
+    }
+
+    @Operation(summary = &quot;查询单个商品属性&quot;)
+    @RequestMapping(value = &quot;/{id}&quot;, method = RequestMethod.GET)
+    @ResponseBody
+    public CommonResult&lt;PmsProductAttribute&gt; getItem(@PathVariable Long id) {
+<span class="nc" id="L77">        PmsProductAttribute productAttribute = productAttributeService.getItem(id);</span>
+<span class="nc" id="L78">        return CommonResult.success(productAttribute);</span>
+    }
+
+    @Operation(summary = &quot;批量删除商品属性&quot;)
+    @RequestMapping(value = &quot;/delete&quot;, method = RequestMethod.POST)
+    @ResponseBody
+    public CommonResult delete(@RequestParam(&quot;ids&quot;) List&lt;Long&gt; ids) {
+<span class="nc" id="L85">        int count = productAttributeService.delete(ids);</span>
+<span class="nc bnc" id="L86" title="All 2 branches missed.">        if (count &gt; 0) {</span>
+<span class="nc" id="L87">            return CommonResult.success(count);</span>
+        } else {
+<span class="nc" id="L89">            return CommonResult.failed();</span>
+        }
+    }
+
+    @Operation(summary = &quot;根据商品分类的id获取商品属性及属性分类&quot;)
+    @RequestMapping(value = &quot;/attrInfo/{productCategoryId}&quot;, method = RequestMethod.GET)
+    @ResponseBody
+    public CommonResult&lt;List&lt;ProductAttrInfo&gt;&gt; getAttrInfo(@PathVariable Long productCategoryId) {
+<span class="nc" id="L97">        List&lt;ProductAttrInfo&gt; productAttrInfoList = productAttributeService.getProductAttrInfo(productCategoryId);</span>
+<span class="nc" id="L98">        return CommonResult.success(productAttrInfoList);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

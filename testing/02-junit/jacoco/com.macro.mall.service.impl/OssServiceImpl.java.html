@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="zh"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OssServiceImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">mall-admin</a> &gt; <a href="index.source.html" class="el_package">com.macro.mall.service.impl</a> &gt; <span class="el_source">OssServiceImpl.java</span></div><h1>OssServiceImpl.java</h1><pre class="source lang-java linenums">package com.macro.mall.service.impl;
+
+import cn.hutool.json.JSONUtil;
+import com.aliyun.oss.OSSClient;
+import com.aliyun.oss.common.utils.BinaryUtil;
+import com.aliyun.oss.model.MatchMode;
+import com.aliyun.oss.model.PolicyConditions;
+import com.macro.mall.dto.OssCallbackParam;
+import com.macro.mall.dto.OssCallbackResult;
+import com.macro.mall.dto.OssPolicyResult;
+import com.macro.mall.service.OssService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
+import jakarta.servlet.http.HttpServletRequest;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+
+/**
+ * Oss对象存储管理Service实现类
+ * Created by macro on 2018/5/17.
+ */
+@Service
+<span class="nc" id="L27">public class OssServiceImpl implements OssService {</span>
+
+<span class="nc" id="L29">    private static final Logger LOGGER = LoggerFactory.getLogger(OssServiceImpl.class);</span>
+    @Value(&quot;${aliyun.oss.policy.expire}&quot;)
+    private int ALIYUN_OSS_EXPIRE;
+    @Value(&quot;${aliyun.oss.maxSize}&quot;)
+    private int ALIYUN_OSS_MAX_SIZE;
+    @Value(&quot;${aliyun.oss.callback}&quot;)
+    private String ALIYUN_OSS_CALLBACK;
+    @Value(&quot;${aliyun.oss.bucketName}&quot;)
+    private String ALIYUN_OSS_BUCKET_NAME;
+    @Value(&quot;${aliyun.oss.endpoint}&quot;)
+    private String ALIYUN_OSS_ENDPOINT;
+    @Value(&quot;${aliyun.oss.dir.prefix}&quot;)
+    private String ALIYUN_OSS_DIR_PREFIX;
+
+    @Autowired
+    private OSSClient ossClient;
+
+    /**
+     * 签名生成
+     */
+    @Override
+    public OssPolicyResult policy() {
+<span class="nc" id="L51">        OssPolicyResult result = new OssPolicyResult();</span>
+        // 存储目录
+<span class="nc" id="L53">        SimpleDateFormat sdf = new SimpleDateFormat(&quot;yyyyMMdd&quot;);</span>
+<span class="nc" id="L54">        String dir = ALIYUN_OSS_DIR_PREFIX+sdf.format(new Date());</span>
+        // 签名有效期
+<span class="nc" id="L56">        long expireEndTime = System.currentTimeMillis() + ALIYUN_OSS_EXPIRE * 1000L;</span>
+<span class="nc" id="L57">        Date expiration = new Date(expireEndTime);</span>
+        // 文件大小
+<span class="nc" id="L59">        long maxSize = ALIYUN_OSS_MAX_SIZE * 1024L * 1024L;</span>
+        // 回调
+<span class="nc" id="L61">        OssCallbackParam callback = new OssCallbackParam();</span>
+<span class="nc" id="L62">        callback.setCallbackUrl(ALIYUN_OSS_CALLBACK);</span>
+<span class="nc" id="L63">        callback.setCallbackBody(&quot;filename=${object}&amp;size=${size}&amp;mimeType=${mimeType}&amp;height=${imageInfo.height}&amp;width=${imageInfo.width}&quot;);</span>
+<span class="nc" id="L64">        callback.setCallbackBodyType(&quot;application/x-www-form-urlencoded&quot;);</span>
+        // 提交节点
+<span class="nc" id="L66">        String action = &quot;http://&quot; + ALIYUN_OSS_BUCKET_NAME + &quot;.&quot; + ALIYUN_OSS_ENDPOINT;</span>
+        try {
+<span class="nc" id="L68">            PolicyConditions policyConds = new PolicyConditions();</span>
+<span class="nc" id="L69">            policyConds.addConditionItem(PolicyConditions.COND_CONTENT_LENGTH_RANGE, 0, maxSize);</span>
+<span class="nc" id="L70">            policyConds.addConditionItem(MatchMode.StartWith, PolicyConditions.COND_KEY, dir);</span>
+<span class="nc" id="L71">            String postPolicy = ossClient.generatePostPolicy(expiration, policyConds);</span>
+<span class="nc" id="L72">            byte[] binaryData = postPolicy.getBytes(&quot;utf-8&quot;);</span>
+<span class="nc" id="L73">            String policy = BinaryUtil.toBase64String(binaryData);</span>
+<span class="nc" id="L74">            String signature = ossClient.calculatePostSignature(postPolicy);</span>
+<span class="nc" id="L75">            String callbackData = BinaryUtil.toBase64String(JSONUtil.parse(callback).toString().getBytes(&quot;utf-8&quot;));</span>
+            // 返回结果
+<span class="nc" id="L77">            result.setAccessKeyId(ossClient.getCredentialsProvider().getCredentials().getAccessKeyId());</span>
+<span class="nc" id="L78">            result.setPolicy(policy);</span>
+<span class="nc" id="L79">            result.setSignature(signature);</span>
+<span class="nc" id="L80">            result.setDir(dir);</span>
+<span class="nc" id="L81">            result.setCallback(callbackData);</span>
+<span class="nc" id="L82">            result.setHost(action);</span>
+<span class="nc" id="L83">        } catch (Exception e) {</span>
+<span class="nc" id="L84">            LOGGER.error(&quot;签名生成失败&quot;, e);</span>
+<span class="nc" id="L85">        }</span>
+<span class="nc" id="L86">        return result;</span>
+    }
+
+    @Override
+    public OssCallbackResult callback(HttpServletRequest request) {
+<span class="nc" id="L91">        OssCallbackResult result= new OssCallbackResult();</span>
+<span class="nc" id="L92">        String filename = request.getParameter(&quot;filename&quot;);</span>
+<span class="nc" id="L93">        filename = &quot;http://&quot;.concat(ALIYUN_OSS_BUCKET_NAME).concat(&quot;.&quot;).concat(ALIYUN_OSS_ENDPOINT).concat(&quot;/&quot;).concat(filename);</span>
+<span class="nc" id="L94">        result.setFilename(filename);</span>
+<span class="nc" id="L95">        result.setSize(request.getParameter(&quot;size&quot;));</span>
+<span class="nc" id="L96">        result.setMimeType(request.getParameter(&quot;mimeType&quot;));</span>
+<span class="nc" id="L97">        result.setWidth(request.getParameter(&quot;width&quot;));</span>
+<span class="nc" id="L98">        result.setHeight(request.getParameter(&quot;height&quot;));</span>
+<span class="nc" id="L99">        return result;</span>
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="zh"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UmsAdminCacheServiceImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">mall-admin</a> &gt; <a href="index.source.html" class="el_package">com.macro.mall.service.impl</a> &gt; <span class="el_source">UmsAdminCacheServiceImpl.java</span></div><h1>UmsAdminCacheServiceImpl.java</h1><pre class="source lang-java linenums">package com.macro.mall.service.impl;
+
+import cn.hutool.core.collection.CollUtil;
+import com.macro.mall.common.service.RedisService;
+import com.macro.mall.dao.UmsAdminRoleRelationDao;
+import com.macro.mall.mapper.UmsAdminRoleRelationMapper;
+import com.macro.mall.model.UmsAdmin;
+import com.macro.mall.model.UmsAdminRoleRelation;
+import com.macro.mall.model.UmsAdminRoleRelationExample;
+import com.macro.mall.model.UmsResource;
+import com.macro.mall.service.UmsAdminCacheService;
+import com.macro.mall.service.UmsAdminService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+/**
+ * 后台用户缓存管理Service实现类
+ * Created by macro on 2020/3/13.
+ */
+@Service
+<span class="nc" id="L25">public class UmsAdminCacheServiceImpl implements UmsAdminCacheService {</span>
+    @Autowired
+    private UmsAdminService adminService;
+    @Autowired
+    private RedisService redisService;
+    @Autowired
+    private UmsAdminRoleRelationMapper adminRoleRelationMapper;
+    @Autowired
+    private UmsAdminRoleRelationDao adminRoleRelationDao;
+    @Value(&quot;${redis.database}&quot;)
+    private String REDIS_DATABASE;
+    @Value(&quot;${redis.expire.common}&quot;)
+    private Long REDIS_EXPIRE;
+    @Value(&quot;${redis.key.admin}&quot;)
+    private String REDIS_KEY_ADMIN;
+    @Value(&quot;${redis.key.resourceList}&quot;)
+    private String REDIS_KEY_RESOURCE_LIST;
+
+    @Override
+    public void delAdmin(Long adminId) {
+<span class="nc" id="L45">        UmsAdmin admin = adminService.getItem(adminId);</span>
+<span class="nc bnc" id="L46" title="All 2 branches missed.">        if (admin != null) {</span>
+<span class="nc" id="L47">            String key = REDIS_DATABASE + &quot;:&quot; + REDIS_KEY_ADMIN + &quot;:&quot; + admin.getUsername();</span>
+<span class="nc" id="L48">            redisService.del(key);</span>
+        }
+<span class="nc" id="L50">    }</span>
+
+    @Override
+    public void delResourceList(Long adminId) {
+<span class="nc" id="L54">        String key = REDIS_DATABASE + &quot;:&quot; + REDIS_KEY_RESOURCE_LIST + &quot;:&quot; + adminId;</span>
+<span class="nc" id="L55">        redisService.del(key);</span>
+<span class="nc" id="L56">    }</span>
+
+    @Override
+    public void delResourceListByRole(Long roleId) {
+<span class="nc" id="L60">        UmsAdminRoleRelationExample example = new UmsAdminRoleRelationExample();</span>
+<span class="nc" id="L61">        example.createCriteria().andRoleIdEqualTo(roleId);</span>
+<span class="nc" id="L62">        List&lt;UmsAdminRoleRelation&gt; relationList = adminRoleRelationMapper.selectByExample(example);</span>
+<span class="nc bnc" id="L63" title="All 2 branches missed.">        if (CollUtil.isNotEmpty(relationList)) {</span>
+<span class="nc" id="L64">            String keyPrefix = REDIS_DATABASE + &quot;:&quot; + REDIS_KEY_RESOURCE_LIST + &quot;:&quot;;</span>
+<span class="nc" id="L65">            List&lt;String&gt; keys = relationList.stream().map(relation -&gt; keyPrefix + relation.getAdminId()).collect(Collectors.toList());</span>
+<span class="nc" id="L66">            redisService.del(keys);</span>
+        }
+<span class="nc" id="L68">    }</span>
+
+    @Override
+    public void delResourceListByRoleIds(List&lt;Long&gt; roleIds) {
+<span class="nc" id="L72">        UmsAdminRoleRelationExample example = new UmsAdminRoleRelationExample();</span>
+<span class="nc" id="L73">        example.createCriteria().andRoleIdIn(roleIds);</span>
+<span class="nc" id="L74">        List&lt;UmsAdminRoleRelation&gt; relationList = adminRoleRelationMapper.selectByExample(example);</span>
+<span class="nc bnc" id="L75" title="All 2 branches missed.">        if (CollUtil.isNotEmpty(relationList)) {</span>
+<span class="nc" id="L76">            String keyPrefix = REDIS_DATABASE + &quot;:&quot; + REDIS_KEY_RESOURCE_LIST + &quot;:&quot;;</span>
+<span class="nc" id="L77">            List&lt;String&gt; keys = relationList.stream().map(relation -&gt; keyPrefix + relation.getAdminId()).collect(Collectors.toList());</span>
+<span class="nc" id="L78">            redisService.del(keys);</span>
+        }
+<span class="nc" id="L80">    }</span>
+
+    @Override
+    public void delResourceListByResource(Long resourceId) {
+<span class="nc" id="L84">        List&lt;Long&gt; adminIdList = adminRoleRelationDao.getAdminIdList(resourceId);</span>
+<span class="nc bnc" id="L85" title="All 2 branches missed.">        if (CollUtil.isNotEmpty(adminIdList)) {</span>
+<span class="nc" id="L86">            String keyPrefix = REDIS_DATABASE + &quot;:&quot; + REDIS_KEY_RESOURCE_LIST + &quot;:&quot;;</span>
+<span class="nc" id="L87">            List&lt;String&gt; keys = adminIdList.stream().map(adminId -&gt; keyPrefix + adminId).collect(Collectors.toList());</span>
+<span class="nc" id="L88">            redisService.del(keys);</span>
+        }
+<span class="nc" id="L90">    }</span>
+
+    @Override
+    public UmsAdmin getAdmin(String username) {
+<span class="nc" id="L94">        String key = REDIS_DATABASE + &quot;:&quot; + REDIS_KEY_ADMIN + &quot;:&quot; + username;</span>
+<span class="nc" id="L95">        return (UmsAdmin) redisService.get(key);</span>
+    }
+
+    @Override
+    public void setAdmin(UmsAdmin admin) {
+<span class="nc" id="L100">        String key = REDIS_DATABASE + &quot;:&quot; + REDIS_KEY_ADMIN + &quot;:&quot; + admin.getUsername();</span>
+<span class="nc" id="L101">        redisService.set(key, admin, REDIS_EXPIRE);</span>
+<span class="nc" id="L102">    }</span>
+
+    @Override
+    public List&lt;UmsResource&gt; getResourceList(Long adminId) {
+<span class="nc" id="L106">        String key = REDIS_DATABASE + &quot;:&quot; + REDIS_KEY_RESOURCE_LIST + &quot;:&quot; + adminId;</span>
+<span class="nc" id="L107">        return (List&lt;UmsResource&gt;) redisService.get(key);</span>
+    }
+
+    @Override
+    public void setResourceList(Long adminId, List&lt;UmsResource&gt; resourceList) {
+<span class="nc" id="L112">        String key = REDIS_DATABASE + &quot;:&quot; + REDIS_KEY_RESOURCE_LIST + &quot;:&quot; + adminId;</span>
+<span class="nc" id="L113">        redisService.set(key, resourceList, REDIS_EXPIRE);</span>
+<span class="nc" id="L114">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="zh"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OmsCompanyAddressServiceImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">mall-admin</a> &gt; <a href="index.source.html" class="el_package">com.macro.mall.service.impl</a> &gt; <span class="el_source">OmsCompanyAddressServiceImpl.java</span></div><h1>OmsCompanyAddressServiceImpl.java</h1><pre class="source lang-java linenums">package com.macro.mall.service.impl;
+
+import com.macro.mall.mapper.OmsCompanyAddressMapper;
+import com.macro.mall.model.OmsCompanyAddress;
+import com.macro.mall.model.OmsCompanyAddressExample;
+import com.macro.mall.service.OmsCompanyAddressService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+/**
+ * 收货地址管理Service实现类
+ * Created by macro on 2018/10/18.
+ */
+@Service
+<span class="nc" id="L17">public class OmsCompanyAddressServiceImpl implements OmsCompanyAddressService {</span>
+    @Autowired
+    private OmsCompanyAddressMapper companyAddressMapper;
+    @Override
+    public List&lt;OmsCompanyAddress&gt; list() {
+<span class="nc" id="L22">        return companyAddressMapper.selectByExample(new OmsCompanyAddressExample());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

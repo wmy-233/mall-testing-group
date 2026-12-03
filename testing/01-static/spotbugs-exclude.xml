@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FindBugsFilter>
+    <!--
+        SpotBugs 排除规则（A 同学）：
+        1. mall-mbg 的 model / mapper 由 MyBatis Generator 生成，不参与扫描；
+        2. Spring 代理类与 Lombok 生成代码不在人工修复范围内。
+    -->
+    <Match>
+        <Package name="~com\.macro\.mall\.model.*"/>
+    </Match>
+    <Match>
+        <Package name="~com\.macro\.mall\.mapper.*"/>
+    </Match>
+    <Match>
+        <Class name="~.*\$\$SpringCGLIB\$\$.*"/>
+    </Match>
+    <Match>
+        <Class name="~.*\$.*Builder.*"/>
+    </Match>
+
+    <!-- DTO / VO 按框架约定直接暴露可变属性，不计入演示缺陷 -->
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+    </Match>
+</FindBugsFilter>

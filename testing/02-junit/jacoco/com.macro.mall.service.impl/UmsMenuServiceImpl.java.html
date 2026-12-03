@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="zh"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UmsMenuServiceImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">mall-admin</a> &gt; <a href="index.source.html" class="el_package">com.macro.mall.service.impl</a> &gt; <span class="el_source">UmsMenuServiceImpl.java</span></div><h1>UmsMenuServiceImpl.java</h1><pre class="source lang-java linenums">package com.macro.mall.service.impl;
+
+import com.github.pagehelper.PageHelper;
+import com.macro.mall.dto.UmsMenuNode;
+import com.macro.mall.mapper.UmsMenuMapper;
+import com.macro.mall.model.UmsMenu;
+import com.macro.mall.model.UmsMenuExample;
+import com.macro.mall.service.UmsMenuService;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.Date;
+import java.util.List;
+import java.util.stream.Collectors;
+
+/**
+ * 后台菜单管理Service实现类
+ * Created by macro on 2020/2/2.
+ */
+@Service
+<span class="nc" id="L22">public class UmsMenuServiceImpl implements UmsMenuService {</span>
+    @Autowired
+    private UmsMenuMapper menuMapper;
+
+    @Override
+    public int create(UmsMenu umsMenu) {
+<span class="nc" id="L28">        umsMenu.setCreateTime(new Date());</span>
+<span class="nc" id="L29">        updateLevel(umsMenu);</span>
+<span class="nc" id="L30">        return menuMapper.insert(umsMenu);</span>
+    }
+
+    /**
+     * 修改菜单层级
+     */
+    private void updateLevel(UmsMenu umsMenu) {
+<span class="nc bnc" id="L37" title="All 2 branches missed.">        if (umsMenu.getParentId() == 0) {</span>
+            //没有父菜单时为一级菜单
+<span class="nc" id="L39">            umsMenu.setLevel(0);</span>
+        } else {
+            //有父菜单时选择根据父菜单level设置
+<span class="nc" id="L42">            UmsMenu parentMenu = menuMapper.selectByPrimaryKey(umsMenu.getParentId());</span>
+<span class="nc bnc" id="L43" title="All 2 branches missed.">            if (parentMenu != null) {</span>
+<span class="nc" id="L44">                umsMenu.setLevel(parentMenu.getLevel() + 1);</span>
+            } else {
+<span class="nc" id="L46">                umsMenu.setLevel(0);</span>
+            }
+        }
+<span class="nc" id="L49">    }</span>
+
+    @Override
+    public int update(Long id, UmsMenu umsMenu) {
+<span class="nc" id="L53">        umsMenu.setId(id);</span>
+<span class="nc" id="L54">        updateLevel(umsMenu);</span>
+<span class="nc" id="L55">        return menuMapper.updateByPrimaryKeySelective(umsMenu);</span>
+    }
+
+    @Override
+    public UmsMenu getItem(Long id) {
+<span class="nc" id="L60">        return menuMapper.selectByPrimaryKey(id);</span>
+    }
+
+    @Override
+    public int delete(Long id) {
+<span class="nc" id="L65">        return menuMapper.deleteByPrimaryKey(id);</span>
+    }
+
+    @Override
+    public List&lt;UmsMenu&gt; list(Long parentId, Integer pageSize, Integer pageNum) {
+<span class="nc" id="L70">        PageHelper.startPage(pageNum, pageSize);</span>
+<span class="nc" id="L71">        UmsMenuExample example = new UmsMenuExample();</span>
+<span class="nc" id="L72">        example.setOrderByClause(&quot;sort desc&quot;);</span>
+<span class="nc" id="L73">        example.createCriteria().andParentIdEqualTo(parentId);</span>
+<span class="nc" id="L74">        return menuMapper.selectByExample(example);</span>
+    }
+
+    @Override
+    public List&lt;UmsMenuNode&gt; treeList() {
+<span class="nc" id="L79">        List&lt;UmsMenu&gt; menuList = menuMapper.selectByExample(new UmsMenuExample());</span>
+<span class="nc" id="L80">        List&lt;UmsMenuNode&gt; result = menuList.stream()</span>
+<span class="nc" id="L81">                .filter(menu -&gt; menu.getParentId().equals(0L))</span>
+<span class="nc" id="L82">                .map(menu -&gt; covertMenuNode(menu, menuList))</span>
+<span class="nc" id="L83">                .collect(Collectors.toList());</span>
+<span class="nc" id="L84">        return result;</span>
+    }
+
+    @Override
+    public int updateHidden(Long id, Integer hidden) {
+<span class="nc" id="L89">        UmsMenu umsMenu = new UmsMenu();</span>
+<span class="nc" id="L90">        umsMenu.setId(id);</span>
+<span class="nc" id="L91">        umsMenu.setHidden(hidden);</span>
+<span class="nc" id="L92">        return menuMapper.updateByPrimaryKeySelective(umsMenu);</span>
+    }
+
+    /**
+     * 将UmsMenu转化为UmsMenuNode并设置children属性
+     */
+    private UmsMenuNode covertMenuNode(UmsMenu menu, List&lt;UmsMenu&gt; menuList) {
+<span class="nc" id="L99">        UmsMenuNode node = new UmsMenuNode();</span>
+<span class="nc" id="L100">        BeanUtils.copyProperties(menu, node);</span>
+<span class="nc" id="L101">        List&lt;UmsMenuNode&gt; children = menuList.stream()</span>
+<span class="nc" id="L102">                .filter(subMenu -&gt; subMenu.getParentId().equals(menu.getId()))</span>
+<span class="nc" id="L103">                .map(subMenu -&gt; covertMenuNode(subMenu, menuList)).collect(Collectors.toList());</span>
+<span class="nc" id="L104">        node.setChildren(children);</span>
+<span class="nc" id="L105">        return node;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

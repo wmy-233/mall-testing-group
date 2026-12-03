@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="zh"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MinioController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">mall-admin</a> &gt; <a href="index.source.html" class="el_package">com.macro.mall.controller</a> &gt; <span class="el_source">MinioController.java</span></div><h1>MinioController.java</h1><pre class="source lang-java linenums">package com.macro.mall.controller;
+
+
+import org.springframework.web.bind.annotation.RequestMethod;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.json.JSONUtil;
+import com.macro.mall.common.api.CommonResult;
+import com.macro.mall.dto.BucketPolicyConfigDto;
+import com.macro.mall.dto.MinioUploadDto;
+import io.minio.BucketExistsArgs;
+import io.minio.MakeBucketArgs;
+import io.minio.MinioClient;
+import io.minio.ObjectWriteArgs;
+import io.minio.PutObjectArgs;
+import io.minio.RemoveObjectArgs;
+import io.minio.SetBucketPolicyArgs;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.MediaType;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.text.SimpleDateFormat;
+import java.util.Date;
+
+/**
+ * MinIO对象存储管理Controller
+ * Created by macro on 2019/12/25.
+ */
+@Controller
+@Tag(name = &quot;MinioController&quot;, description = &quot;MinIO对象存储管理&quot;)
+@RequestMapping(&quot;/minio&quot;)
+<span class="nc" id="L41">public class MinioController {</span>
+
+<span class="nc" id="L43">    private static final Logger LOGGER = LoggerFactory.getLogger(MinioController.class);</span>
+    @Value(&quot;${minio.endpoint}&quot;)
+    private String ENDPOINT;
+    @Value(&quot;${minio.bucketName}&quot;)
+    private String BUCKET_NAME;
+    @Value(&quot;${minio.accessKey}&quot;)
+    private String ACCESS_KEY;
+    @Value(&quot;${minio.secretKey}&quot;)
+    private String SECRET_KEY;
+
+    @Operation(summary = &quot;文件上传&quot;)
+    @PostMapping(value = &quot;/upload&quot;, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseBody
+    public CommonResult upload(@RequestPart(&quot;file&quot;) MultipartFile file) {
+        try {
+            //创建一个MinIO的Java客户端
+<span class="nc" id="L59">            MinioClient minioClient =MinioClient.builder()</span>
+<span class="nc" id="L60">                    .endpoint(ENDPOINT)</span>
+<span class="nc" id="L61">                    .credentials(ACCESS_KEY,SECRET_KEY)</span>
+<span class="nc" id="L62">                    .build();</span>
+<span class="nc" id="L63">            boolean isExist = minioClient.bucketExists(BucketExistsArgs.builder().bucket(BUCKET_NAME).build());</span>
+<span class="nc bnc" id="L64" title="All 2 branches missed.">            if (isExist) {</span>
+<span class="nc" id="L65">                LOGGER.info(&quot;存储桶已经存在！&quot;);</span>
+            } else {
+                //创建存储桶并设置只读权限
+<span class="nc" id="L68">                minioClient.makeBucket(MakeBucketArgs.builder().bucket(BUCKET_NAME).build());</span>
+<span class="nc" id="L69">                BucketPolicyConfigDto bucketPolicyConfigDto = createBucketPolicyConfigDto(BUCKET_NAME);</span>
+<span class="nc" id="L70">                SetBucketPolicyArgs setBucketPolicyArgs = SetBucketPolicyArgs.builder()</span>
+<span class="nc" id="L71">                        .bucket(BUCKET_NAME)</span>
+<span class="nc" id="L72">                        .config(JSONUtil.toJsonStr(bucketPolicyConfigDto))</span>
+<span class="nc" id="L73">                        .build();</span>
+<span class="nc" id="L74">                minioClient.setBucketPolicy(setBucketPolicyArgs);</span>
+            }
+<span class="nc" id="L76">            String filename = file.getOriginalFilename();</span>
+<span class="nc" id="L77">            SimpleDateFormat sdf = new SimpleDateFormat(&quot;yyyyMMdd&quot;);</span>
+            // 设置存储对象名称
+<span class="nc" id="L79">            String objectName = sdf.format(new Date()) + &quot;/&quot; + filename;</span>
+            // 使用putObject上传一个文件到存储桶中
+<span class="nc" id="L81">            PutObjectArgs putObjectArgs = PutObjectArgs.builder()</span>
+<span class="nc" id="L82">                    .bucket(BUCKET_NAME)</span>
+<span class="nc" id="L83">                    .object(objectName)</span>
+<span class="nc" id="L84">                    .contentType(file.getContentType())</span>
+<span class="nc" id="L85">                    .stream(file.getInputStream(), file.getSize(), ObjectWriteArgs.MIN_MULTIPART_SIZE).build();</span>
+<span class="nc" id="L86">            minioClient.putObject(putObjectArgs);</span>
+<span class="nc" id="L87">            LOGGER.info(&quot;文件上传成功!&quot;);</span>
+<span class="nc" id="L88">            MinioUploadDto minioUploadDto = new MinioUploadDto();</span>
+<span class="nc" id="L89">            minioUploadDto.setName(filename);</span>
+<span class="nc" id="L90">            minioUploadDto.setUrl(ENDPOINT + &quot;/&quot; + BUCKET_NAME + &quot;/&quot; + objectName);</span>
+<span class="nc" id="L91">            return CommonResult.success(minioUploadDto);</span>
+<span class="nc" id="L92">        } catch (Exception e) {</span>
+<span class="nc" id="L93">            e.printStackTrace();</span>
+<span class="nc" id="L94">            LOGGER.info(&quot;上传发生错误: {}！&quot;, e.getMessage());</span>
+        }
+<span class="nc" id="L96">        return CommonResult.failed();</span>
+    }
+
+    /**
+     * 创建存储桶的访问策略，设置为只读权限
+     */
+    private BucketPolicyConfigDto createBucketPolicyConfigDto(String bucketName) {
+<span class="nc" id="L103">        BucketPolicyConfigDto.Statement statement = BucketPolicyConfigDto.Statement.builder()</span>
+<span class="nc" id="L104">                .Effect(&quot;Allow&quot;)</span>
+<span class="nc" id="L105">                .Principal(&quot;*&quot;)</span>
+<span class="nc" id="L106">                .Action(&quot;s3:GetObject&quot;)</span>
+<span class="nc" id="L107">                .Resource(&quot;arn:aws:s3:::&quot;+bucketName+&quot;/*.**&quot;).build();</span>
+<span class="nc" id="L108">        return BucketPolicyConfigDto.builder()</span>
+<span class="nc" id="L109">                .Version(&quot;2012-10-17&quot;)</span>
+<span class="nc" id="L110">                .Statement(CollUtil.toList(statement))</span>
+<span class="nc" id="L111">                .build();</span>
+    }
+
+    @Operation(summary = &quot;文件删除&quot;)
+    @RequestMapping(value = &quot;/delete&quot;, method = RequestMethod.POST)
+    @ResponseBody
+    public CommonResult delete(@RequestParam(&quot;objectName&quot;) String objectName) {
+        try {
+<span class="nc" id="L119">            MinioClient minioClient = MinioClient.builder()</span>
+<span class="nc" id="L120">                    .endpoint(ENDPOINT)</span>
+<span class="nc" id="L121">                    .credentials(ACCESS_KEY,SECRET_KEY)</span>
+<span class="nc" id="L122">                    .build();</span>
+<span class="nc" id="L123">            minioClient.removeObject(RemoveObjectArgs.builder().bucket(BUCKET_NAME).object(objectName).build());</span>
+<span class="nc" id="L124">            return CommonResult.success(null);</span>
+<span class="nc" id="L125">        } catch (Exception e) {</span>
+<span class="nc" id="L126">            e.printStackTrace();</span>
+        }
+<span class="nc" id="L128">        return CommonResult.failed();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
