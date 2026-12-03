@@ -1,3 +1,6 @@
+# Office 临时锁文件
+~$*
+
 # LoadRunner / VuGen 结果文件（体积大，不入库）
 *.lrr
 *.lra

@@ -43,6 +43,8 @@ mvn -pl mall-admin -am test -DskipTests=false -Dtest=PmsBrandServiceImplDiffblue
 | `03-ai-coverage.png` | JaCoCo 覆盖率报告（修复后代码）：行/指令 100%，分支 10/12=83%（`createBrand`、`updateBrand` 各漏 1 条 `name` 为空的支） |
 | `03-ai-test-run.log` | Maven 运行日志：`Tests run: 19, Failures: 0, Errors: 0` |
 
+共享截图目录另有编号副本：`../screenshots/10-ai-install.png`（安装）、`11-ai-generate.png`（生成 19 个）、`12-ai-crash.png`（崩溃）、`13-ai-coverage.png`（覆盖率）。
+
 覆盖率 HTML 原报告（随 `target` 生成，不入库）：
 `mall-admin/target/site/jacoco/com.macro.mall.service.impl/PmsBrandServiceImpl.html`
 

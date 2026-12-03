@@ -59,15 +59,17 @@
 | 20 | `20-load10-response-time.png` | 10 并发平均事务响应时间 |
 | 21 | `21-load10-tps.png` | 10 并发 Transactions per Second |
 | 22 | `22-load10-hits.png` | 10 并发 Hits per Second |
-| 23 | `23-load10-errors.png` | 10 并发错误数 |
+| 23 | `23-load10-transaction-summary.png` | 10 并发事务结果（Total Failed = 0） |
 | 24 | `24-load10-scenario.png` | 10 并发场景配置 |
 | 25 | `25-load10-summary.png` | 10 并发 Summary |
 | 26 | `26-load50-response-time.png` | 50 并发平均事务响应时间 |
 | 27 | `27-load50-tps.png` | 50 并发 Transactions per Second |
 | 28 | `28-load50-hits.png` | 50 并发 Hits per Second |
-| 29 | `29-load50-errors.png` | 50 并发错误数 |
+| 29 | `29-load50-transaction-summary.png` | 50 并发事务结果（Total Failed = 0） |
 | 30 | `30-load50-scenario.png` | 50 并发场景配置 |
 | 31 | `31-load50-summary.png` | 50 并发 Summary |
+
+> 补充：`23/29` 是 Transaction Summary 截图，用于证明 `Total Failed = 0`，**不是** Errors per Second 曲线；错误率按 Summary 的 `Total Errors ÷ Total Hits` 计算，本次为 0%。
 
 ## 7. 口径核对提醒
 
